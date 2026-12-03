@@ -1,0 +1,422 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 77cc89b..57fef3d 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -48,6 +48,6 @@ target_include_directories(cmpmc PRIVATE
+         ${PROJECT_SOURCE_DIR}/include
+         ${PROJECT_BINARY_DIR}/include
+         )
+-target_link_libraries(cmpmc systemd pthread json-c sqlite3 m)
++target_link_libraries(cmpmc systemd pthread json-c sqlite3 ae_osal m)
+ 
+ install(TARGETS cmpmc DESTINATION /usr/bin)
+diff --git a/src/monitor-config.c b/src/monitor-config.c
+index c250cfb..db26708 100644
+--- a/src/monitor-config.c
++++ b/src/monitor-config.c
+@@ -10,6 +10,8 @@
+ #include "helpers.h"
+ #include "queue.h"
+ 
++#include "ae_osal_network.h"
++
+ #include <string.h>
+ #include <stdlib.h>
+ #include <stdbool.h>
+@@ -122,6 +124,10 @@ static const char *s_shelfDbFile[SHELF_TYPE_COUNT] =
+         BBU_DB_FILE};
+ 
+ /** private declarations */
++#ifndef USE_DEFAULT
++static int getServerList(struct json_object *jsonServerNames, char pool[OSAL_MAX_SERVERS][OSAL_HOST_LEN],
++                         const char *servers[OSAL_MAX_SERVERS], int *count);
++#endif
+ static int processConfigPhysicalComms(uint8_t u8_managerId, struct json_object *jsonObj);
+ static int processConfigOverrideValues(uint8_t u8_managerId, struct json_object *jsonObj);
+ static int processConfigEthernet(struct json_object *jsonObj, uint8_t u8_managerId);
+@@ -442,6 +448,39 @@ static int updateConfigEthernetStaticIp(struct json_object *jsonBuffer)
+     }
+ 
+     strcpy(subMask, json_object_get_string(jsonSubnetMask));
++#ifndef USE_DEFAULT
++    int prefix = 0;
++
++    if (OSAL_OK != osal_ipv4_netmask_to_prefix(subMask, &prefix))
++    {
++        return r;
++    }
++
++    subnetPrefixLength = (uint8_t)prefix;
++
++    if (0 == json_object_object_get_ex(jsonBuffer, "gateway", &jsonGatewayAddress))
++    {
++        return r;
++    }
++
++    strcpy(gwAddr, json_object_get_string(jsonGatewayAddress));
++
++    char cidr[UPDATE_CONFIG_BUFFER_SIZE] = {0};
++    snprintf(&cidr[0], (sizeof(cidr) - 1), "%s/%d", ipAddr, subnetPrefixLength);
++    if (OSAL_OK != osal_set_static(OSAL_V4, cidr, gwAddr))
++    {
++        ERROR_PRINT("Failed to set static IP configuration: %s\n", osal_last_error());
++        return r;
++    }
++
++    osal_ip_info_t info;
++    if (OSAL_OK != osal_get_static_info(OSAL_V4, &info))
++    {
++        return r;
++    }
++
++    snprintf(&strcmpBuf[0], sizeof(strcmpBuf), "%s", info.address);
++#else
+     subnetPrefixLength = calculateSubnetPrefixLength(subMask);
+ 
+     if (0 == json_object_object_get_ex(jsonBuffer, "gateway", &jsonGatewayAddress))
+@@ -472,6 +511,7 @@ static int updateConfigEthernetStaticIp(struct json_object *jsonBuffer)
+     {
+         printf("Value stored in strcmpBuf has been truncated.\n");
+     }
++#endif
+ 
+     if (0 == strcmp(ipAddr, strcmpBuf))
+     {
+@@ -490,6 +530,7 @@ static int updateConfigEthernetStaticIpv6(struct json_object *jsonBuffer)
+ 
+     char reqBuffer[UPDATE_CONFIG_BUFFER_SIZE] = {0};
+     char respBuffer[UPDATE_CONFIG_BUFFER_SIZE] = {0};
++    char strcmpBuf[UPDATE_CONFIG_BUFFER_SIZE] = {0};
+ 
+     char ipAddr[UPDATE_CONFIG_BUFFER_SIZE] = {0};
+     char gwAddr[UPDATE_CONFIG_BUFFER_SIZE] = {0};
+@@ -526,7 +567,28 @@ static int updateConfigEthernetStaticIpv6(struct json_object *jsonBuffer)
+     }
+ 
+     strcpy(gwAddr, json_object_get_string(jsonGatewayAddress));
++#ifndef USE_DEFAULT
++    char cidr[UPDATE_CONFIG_BUFFER_SIZE] = {0};
++    snprintf(&cidr[0], (sizeof(cidr) - 1), "%s/%d", ipAddr, prefixLength);
++    if (OSAL_OK != osal_set_static(OSAL_V6, cidr, gwAddr))
++    {
++        ERROR_PRINT("Failed to set static IPv6 configuration: %s\n", osal_last_error());
++        return r;
++    }
++
++    osal_ip_info_t info;
++    if (OSAL_OK != osal_get_static_info(OSAL_V6, &info))
++    {
++        return r;
++    }
+ 
++    snprintf(&strcmpBuf[0], sizeof(strcmpBuf), "%s", info.address);
++
++    if (0 == strcasecmp(ipAddr, strcmpBuf))
++    {
++        r = 0;
++    }
++#else
+     (void)snprintf(&reqBuffer[0],
+                    (sizeof(reqBuffer) - 1),
+                    "%.100s %.100s %.100s/%u %.100s %.100s",
+@@ -544,8 +606,9 @@ static int updateConfigEthernetStaticIpv6(struct json_object *jsonBuffer)
+     {
+         return r;
+     }
+-
++    
+     r = 0;
++#endif
+ 
+     return r;
+ }
+@@ -612,7 +675,22 @@ static int updateConfigNetworkSsh(struct json_object *jsonBuffer)
+     }
+ 
+     (void)strcpy(enabled, json_object_get_string(jsonEnabled));
++#ifndef USE_DEFAULT
++    int ssh_enabled = !strcmp(enabled, "1") || !strcmp(enabled, "true");
++
++    if (OSAL_OK != osal_set_ssh_enabled(ssh_enabled))
++    {
++        return r;
++    }
++
++    int active = 0;
++    if (OSAL_OK != osal_get_ssh_status(&active))
++    {
++        return r;
++    }
+ 
++    return (ssh_enabled == active) ? 0 : r;
++#else
+     if ((0 == strcmp("1", enabled)) ||
+         (0 == strcmp("true", enabled)))
+     {
+@@ -669,6 +747,7 @@ static int updateConfigNetworkSsh(struct json_object *jsonBuffer)
+     }
+ 
+     return r;
++#endif
+ }
+ 
+ static int updateConfigNetworkDhcp(struct json_object *jsonBuffer)
+@@ -693,7 +772,21 @@ static int updateConfigNetworkDhcp(struct json_object *jsonBuffer)
+     }
+ 
+     (void)strcpy(enabled, json_object_get_string(jsonEnabled));
++#ifndef USE_DEFAULT
++    int dhcp_enabled = !strcmp(enabled, "1") || !strcmp(enabled, "true");
++    if (OSAL_OK != osal_set_dhcp(dhcp_enabled, 1))
++    {
++        return r;
++    }
++
++    int active = 0;
++    if (OSAL_OK != osal_get_dhcp_status(&active))
++    {
++        return r;
++    }
+ 
++    return (dhcp_enabled == active) ? 0 : r;
++#else
+     if ((0 == strcmp("1", enabled)) ||
+         (0 == strcmp("true", enabled)))
+     {
+@@ -748,8 +841,8 @@ static int updateConfigNetworkDhcp(struct json_object *jsonBuffer)
+             r = 0;
+         }
+     }
+-
+     return r;
++#endif
+ }
+ 
+ static int updateConfigNetworkHttp(struct json_object *jsonBuffer)
+@@ -836,6 +929,36 @@ static int updateConfigNetworkHttp(struct json_object *jsonBuffer)
+     return r;
+ }
+ 
++#ifndef USE_DEFAULT
++static int getServerList(struct json_object *jsonServerNames, char pool[OSAL_MAX_SERVERS][OSAL_HOST_LEN],
++                         const char *servers[OSAL_MAX_SERVERS], int *count)
++{
++    int n = (int)json_object_array_length(jsonServerNames);
++
++    if (n > OSAL_MAX_SERVERS)
++    {
++        return -1;
++    }
++
++    for (int i = 0; i < n; i++)
++    {
++        const char *name = json_object_get_string(json_object_array_get_idx(jsonServerNames, i));
++
++        if (NULL == name)
++        {
++            return -1;
++        }
++
++        (void)snprintf(pool[i], OSAL_HOST_LEN, "%s", name);
++        servers[i] = pool[i];
++    }
++
++    *count = n;
++
++    return 0;
++}
++#endif
++
+ static int updateConfigNetworkDnsEnabledCheck(struct json_object *jsonBuffer, char *enabled)
+ {
+     struct json_object *jsonEnabled = NULL;
+@@ -851,7 +974,21 @@ static int updateConfigNetworkDnsEnabledCheck(struct json_object *jsonBuffer, ch
+     }
+ 
+     (void)strcpy(enabled, json_object_get_string(jsonEnabled));
++#ifndef USE_DEFAULT
++    int dns_enabled = !strcmp(enabled, "1") || !strcmp(enabled, "true");
++    if (OSAL_OK != osal_set_dns_enabled(dns_enabled))
++    {
++        return -1;
++    }
+ 
++    int active = 0;
++    if (OSAL_OK != osal_get_dns_status(&active))
++    {
++        return -1;
++    }
++
++    return (dns_enabled == active) ? 0 : -1;
++#else
+     if ((0 == strcmp("1", enabled)) ||
+         (0 == strcmp("true", enabled)))
+     {
+@@ -889,6 +1026,7 @@ static int updateConfigNetworkDnsEnabledCheck(struct json_object *jsonBuffer, ch
+     }
+ 
+     return -1;
++#endif
+ }
+ 
+ static int updateConfigNetworkDnsConfigCheck(struct json_object *jsonBuffer, char *enabled)
+@@ -914,6 +1052,13 @@ static int updateConfigNetworkDnsConfigCheck(struct json_object *jsonBuffer, cha
+ 
+     if (0 == json_object_array_length(jsonServerNames))
+     {
++#ifndef USE_DEFAULT
++        if (OSAL_OK != osal_set_dns(NULL, 0))
++        {
++            ERROR_PRINT("Failed to clear DNS server names: %s\n", osal_last_error());
++            return -1;
++        }
++#else
+         (void)snprintf(&reqBuffer[0], sizeof(reqBuffer), "%.100s %.100s %.100s",
+                     SET_DNS_REPLACE_SERVER_SCRIPT,
+                     "--servers", " ");
+@@ -922,10 +1067,29 @@ static int updateConfigNetworkDnsConfigCheck(struct json_object *jsonBuffer, cha
+         {
+             return -1;
+         }
+-
++#endif
+         return 0;
+     }
+-    
++
++#ifndef USE_DEFAULT
++    char pool[OSAL_MAX_SERVERS][OSAL_HOST_LEN];
++    const char *servers[OSAL_MAX_SERVERS];
++    int count = 0;
++
++    if (0 != getServerList(jsonServerNames, pool, servers, &count))
++    {
++        ERROR_PRINT("Invalid DNS server names\n");
++        return -1;
++    }
++
++    if (OSAL_OK != osal_set_dns(servers, count))
++    {
++        ERROR_PRINT("Failed to set DNS server names: %s\n", osal_last_error());
++        return -1;
++    }
++
++    return 0;
++#else
+     num_write = snprintf(&strbuf[0], sizeof(strbuf), "%s", json_object_get_string(jsonServerNames));
+     if (num_write >= sizeof(strbuf))
+     {
+@@ -1000,6 +1164,7 @@ static int updateConfigNetworkDnsConfigCheck(struct json_object *jsonBuffer, cha
+     {
+         return -1;
+     }
++#endif
+ }
+ 
+ static int updateConfigNetworkDns(struct json_object *jsonBuffer)
+@@ -1041,7 +1206,21 @@ static int updateConfigNetworkNtpEnabledCheck(struct json_object *jsonBuffer, ch
+     }
+ 
+     (void)strcpy(enabled, json_object_get_string(jsonEnabled));
++#ifndef USE_DEFAULT
++    int ntp_enabled = !strcmp(enabled, "1") || !strcmp(enabled, "true");
++    if (OSAL_OK != osal_set_ntp_enabled(ntp_enabled))
++    {
++        return -1;
++    }
++
++    int active = 0;
++    if (OSAL_OK != osal_get_ntp_status(&active))
++    {
++        return -1;
++    }
+ 
++    return (ntp_enabled == active) ? 0 : -1;
++#else
+     if ((0 == strcmp("1", enabled)) ||
+         (0 == strcmp("true", enabled)))
+     {
+@@ -1077,7 +1256,7 @@ static int updateConfigNetworkNtpEnabledCheck(struct json_object *jsonBuffer, ch
+     {
+         return 0;
+     }
+-
++#endif
+     return -1;
+ }
+ 
+@@ -1104,6 +1283,13 @@ static int updateConfigNetworkNtpConfigCheck(struct json_object *jsonBuffer, cha
+ 
+     if (0 == json_object_array_length(jsonServerNames))
+     {
++#ifndef USE_DEFAULT
++        if (OSAL_OK != osal_set_ntp(NULL, 0))
++        {
++            ERROR_PRINT("Failed to clear NTP server names: %s\n", osal_last_error());
++            return -1;
++        }
++#else
+         (void)snprintf(&reqBuffer[0], sizeof(reqBuffer), "%.100s %.100s %.100s",
+                     SET_NTP_REPLACE_SERVER_SCRIPT,
+                     "--servers", " ");
+@@ -1111,10 +1297,30 @@ static int updateConfigNetworkNtpConfigCheck(struct json_object *jsonBuffer, cha
+         {
+             return -1;
+         }
++#endif
+ 
+         return 0;
+     }
+ 
++#ifndef USE_DEFAULT
++    char pool[OSAL_MAX_SERVERS][OSAL_HOST_LEN];
++    const char *servers[OSAL_MAX_SERVERS];
++    int count = 0;
++
++    if (0 != getServerList(jsonServerNames, pool, servers, &count))
++    {
++        ERROR_PRINT("Invalid NTP server names\n");
++        return -1;
++    }
++
++    if (OSAL_OK != osal_set_ntp(servers, count))
++    {
++        ERROR_PRINT("Failed to set NTP server names: %s\n", osal_last_error());
++        return -1;
++    }
++
++    return 0;
++#else
+     num_write = snprintf(&strbuf[0], sizeof(strbuf), "%s", json_object_get_string(jsonServerNames));
+     if (num_write >= sizeof(strbuf))
+     {
+@@ -1189,6 +1395,7 @@ static int updateConfigNetworkNtpConfigCheck(struct json_object *jsonBuffer, cha
+     {
+         return -1;
+     }
++#endif
+ }
+ 
+ static int updateConfigNetworkNtp(struct json_object *jsonBuffer)
+diff --git a/src/queue.c b/src/queue.c
+index e5b31fa..0161b4b 100644
+--- a/src/queue.c
++++ b/src/queue.c
+@@ -77,7 +77,7 @@ char* dequeue(void)
+     /* when queue is empty */
+ 	if(front_item==NULL)
+ 	{
+-		printf("\nQueue is Empty.\n");
++		// printf("\nQueue is Empty.\n");
+ 		return NULL;	    
+ 	}
+     /* last item */
+@@ -105,7 +105,7 @@ char* peek_queue(void)
+     /* when queue is empty */
+ 	if(front_item==NULL)
+ 	{
+-		printf("\nQueue is Empty.\n");
++		// printf("\nQueue is Empty.\n");
+ 		return NULL;	    
+ 	}
+     else
