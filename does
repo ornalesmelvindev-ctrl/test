@@ -1,16 +1,312 @@
-
-admin@artesyn-shelf:~# ls -l /proc/$(pidof modbus-service)/fd
-total 0
-lr-x------ 1 admin root 64 Dec  4 08:50 0 -> /dev/null
-lrwx------ 1 admin root 64 Dec  4 08:50 1 -> socket:[22524]
-lrwx------ 1 admin root 64 Dec  4 08:50 2 -> socket:[22524]
-lrwx------ 1 admin root 64 Dec  4 08:50 3 -> anon_inode:[eventpoll]
-lrwx------ 1 admin root 64 Dec  4 08:50 4 -> anon_inode:[signalfd]
-lrwx------ 1 admin root 64 Dec  4 08:50 5 -> socket:[23283]
-lrwx------ 1 admin root 64 Dec  4 08:50 6 -> anon_inode:[timerfd]
-admin@artesyn-shelf:~# cat /sys/kernel/debug/pinctrl/*/pinmux-pins | grep -i rts
-admin@artesyn-shelf:~# cat /sys/kernel/debug/gpio | grep -i -E "485|de|re"
+admin@artesyn-shelf:~# cat /proc/device-tree/model
+Artesyn Custom SOMadmin@artesyn-shelf:~#
+admin@artesyn-shelf:~# cat /sys/kernel/debug/pinctrl/
+1e6e2000.syscon:pinctrl-aspeed-g6-pinctrl/ pinctrl-handles
+pinctrl-devices                            pinctrl-maps
+admin@artesyn-shelf:~# find /sys/kernel/debug/pinctrl/ -name pinmux-pins
+/sys/kernel/debug/pinctrl/1e6e2000.syscon:pinctrl-aspeed-g6-pinctrl/pinmux-pins
+admin@artesyn-shelf:~# cat /sys/kernel/debug/pinctrl/1e6e2000.syscon:pinctrl-aspeed-g6-pinctrl/pinmux-pins | grep -v UNCLAIMED
+Pinmux settings per pin
+Format: pin (name): mux_owner|gpio_owner (strict) hog?
+pin 0 (M24): device 1e78a580.i2c-bus function I2C11 group I2C11
+pin 1 (M25): device 1e78a580.i2c-bus function I2C11 group I2C11
+pin 2 (L26): device 1e650018.mdio function MDIO4 group MDIO4
+pin 3 (K24): device 1e650018.mdio function MDIO4 group MDIO4
+pin 9 (K23): GPIO 1e780000.gpio:825
+pin 10 (H26): GPIO 1e780000.gpio:826
+pin 13 (G26): GPIO 1e780000.gpio:829
+pin 18 (H22): GPIO 1e780000.gpio:834
+pin 21 (F22): GPIO 1e780000.gpio:837
+pin 23 (G24): GPIO 1e780000.gpio:839
+pin 24 (F23): GPIO 1e780000.gpio:840
+pin 26 (F25): GPIO 1e780000.gpio:842
+pin 27 (E26): GPIO 1e780000.gpio:843
+pin 28 (F24): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 29 (E23): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 30 (E24): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 31 (E25): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 32 (D26): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 33 (D24): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 34 (C25): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 35 (C26): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 36 (C24): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 37 (B26): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 38 (B25): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 39 (B24): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 40 (D22): GPIO 1e780000.gpio:856
+pin 41 (E22): GPIO 1e780000.gpio:857
+pin 44 (C22): GPIO 1e780000.gpio:860
+pin 47 (A23): GPIO 1e780000.gpio:863
+pin 48 (E21): GPIO 1e780000.gpio:864
+pin 49 (B22): GPIO 1e780000.gpio:865
+pin 51 (A22): GPIO 1e780000.gpio:867
+pin 52 (A21): GPIO 1e780000.gpio:868
+pin 53 (E20): GPIO 1e780000.gpio:869
+pin 54 (D21): GPIO 1e780000.gpio:870
+pin 55 (B21): GPIO 1e780000.gpio:871
+pin 56 (A18): GPIO 1e780000.gpio:872
+pin 57 (B18): GPIO 1e780000.gpio:873
+pin 58 (C18): GPIO 1e780000.gpio:874
+pin 59 (A17): GPIO 1e780000.gpio:875
+pin 61 (B17): GPIO 1e780000.gpio:877
+pin 62 (C17): device 1e78a800.i2c-bus function I2C16 group I2C16
+pin 63 (E18): device 1e78a800.i2c-bus function I2C16 group I2C16
+pin 64 (D17): device 1e6e4100.jtag function JTAGM group JTAGM
+pin 65 (A16): device 1e6e4100.jtag function JTAGM group JTAGM
+pin 66 (E17): device 1e6e4100.jtag function JTAGM group JTAGM
+pin 67 (D16): device 1e6e4100.jtag function JTAGM group JTAGM
+pin 68 (C16): device 1e6e4100.jtag function JTAGM group JTAGM
+pin 72 (B20): GPIO 1e780000.gpio:888
+pin 75 (D20): GPIO 1e780000.gpio:891
+pin 78 (C20): GPIO 1e780000.gpio:894
+pin 79 (D19): GPIO 1e780000.gpio:895
+pin 80 (A11): device 1e78a280.i2c-bus function I2C5 group I2C5
+pin 81 (C11): device 1e78a280.i2c-bus function I2C5 group I2C5
+pin 82 (D12): device 1e78a300.i2c-bus function I2C6 group I2C6
+pin 83 (E13): device 1e78a300.i2c-bus function I2C6 group I2C6
+pin 84 (D11): device 1e78a380.i2c-bus function I2C7 group I2C7
+pin 85 (E11): device 1e78a380.i2c-bus function I2C7 group I2C7
+pin 86 (F13): device 1e78a400.i2c-bus function I2C8 group I2C8
+pin 87 (E12): device 1e78a400.i2c-bus function I2C8 group I2C8
+pin 88 (D15): device 1e78a480.i2c-bus function I2C9 group I2C9
+pin 89 (A14): device 1e78a480.i2c-bus function I2C9 group I2C9
+pin 92 (C15): device 1e78e000.serial function TXD3 group TXD3
+pin 93 (F15): device 1e78e000.serial function RXD3 group RXD3
+pin 102 (C13): device 1e783000.serial function TXD1 group TXD1
+pin 103 (D13): device 1e783000.serial function RXD1 group RXD1
+pin 106 (N25): GPIO 1e780000.gpio:922
+pin 107 (N24): GPIO 1e780000.gpio:923
+pin 108 (P26): GPIO 1e780000.gpio:924
+pin 110 (N26): device 1e78d000.serial function TXD2 group TXD2
+pin 111 (M26): device 1e78d000.serial function RXD2 group RXD2
+pin 132 (Y26): GPIO 1e780000.gpio:948
+pin 136 (V25): GPIO 1e780000.gpio:952
+pin 137 (U24): GPIO 1e780000.gpio:953
+pin 138 (V24): GPIO 1e780000.gpio:954
+pin 139 (V26): GPIO 1e780000.gpio:955
+pin 140 (U25): GPIO 1e780000.gpio:956
+pin 141 (T23): GPIO 1e780000.gpio:957
+pin 142 (W26): GPIO 1e780000.gpio:958
+pin 143 (U26): GPIO 1e780000.gpio:959
+pin 148 (R26): GPIO 1e780000.gpio:964
+pin 152 (AD20): device 1e6e9000.adc function ADC0 group ADC0
+pin 153 (AC18): device 1e6e9000.adc function ADC1 group ADC1
+pin 154 (AE19): device 1e6e9000.adc function ADC2 group ADC2
+pin 155 (AD19): device 1e6e9000.adc function ADC3 group ADC3
+pin 156 (AC19): device 1e6e9000.adc function ADC4 group ADC4
+pin 157 (AB19): device 1e6e9000.adc function ADC5 group ADC5
+pin 158 (AB18): device 1e6e9000.adc function ADC6 group ADC6
+pin 159 (AE18): device 1e6e9000.adc function ADC7 group ADC7
+pin 160 (AB16): device 1e6e9100.adc function ADC8 group ADC8
+pin 161 (AA17): device 1e6e9100.adc function ADC9 group ADC9
+pin 162 (AB17): device 1e6e9100.adc function ADC10 group ADC10
+pin 163 (AE16): device 1e6e9100.adc function ADC11 group ADC11
+pin 164 (AC16): device 1e6e9100.adc function ADC12 group ADC12
+pin 165 (AA16): device 1e6e9100.adc function ADC13 group ADC13
+pin 166 (AD16): device 1e6e9100.adc function ADC14 group ADC14
+pin 167 (AC17): device 1e6e9100.adc function ADC15 group ADC15
+pin 184 (AE8): device 1e631000.spi function SPI2 group SPI2
+pin 185 (AA9): device 1e631000.spi function SPI2CS1 group SPI2CS1
+pin 186 (AC9): device 1e631000.spi function SPI2CS2 group SPI2CS2
+pin 187 (AF8): device 1e631000.spi function SPI2 group SPI2
+pin 188 (AB9): device 1e631000.spi function SPI2 group SPI2
+pin 189 (AD9): device 1e631000.spi function SPI2 group SPI2
+pin 190 (AF9): device 1e631000.spi function SPI2 group QSPI2
+pin 191 (AB10): device 1e631000.spi function SPI2 group QSPI2
+pin 200 (AC10): device 1e630000.spi function SPI1CS1 group SPI1CS1
+pin 201 (AD10): device 1e630000.spi function SPI1ABR group SPI1ABR
+pin 202 (AE10): device 1e630000.spi function SPI1WP group SPI1WP
+pin 203 (AB11): device 1e630000.spi function SPI1 group SPI1
+pin 204 (AC11): device 1e630000.spi function SPI1 group SPI1
+pin 205 (AA11): device 1e630000.spi function SPI1 group SPI1
+pin 206 (AD11): device 1e630000.spi function SPI1 group QSPI1
+pin 207 (AF10): device 1e630000.spi function SPI1 group QSPI1
+pin 232 (AB4): device 1e750100.sdhci function EMMC group EMMCG4
+pin 233 (AA4): device 1e750100.sdhci function EMMC group EMMCG4
+pin 234 (AC4): device 1e750100.sdhci function EMMC group EMMCG4
+pin 235 (AA5): device 1e750100.sdhci function EMMC group EMMCG4
+pin 236 (Y5): device 1e750100.sdhci function EMMC group EMMCG4
+pin 237 (AB5): device 1e750100.sdhci function EMMC group EMMCG4
+pin 238 (AB6): device 1e750100.sdhci function EMMC group EMMCG4
+pin 239 (AC5): device 1e750100.sdhci function EMMC group EMMCG4
+pin 252 (A4): device 1e6a1000.usb function USB2AH group USBA
+pin 253 (B4): device 1e6a1000.usb function USB2AH group USBA
+pin 254 (A6): device 1e6a3000.usb function USB2BH group USBB
+pin 255 (B6): device 1e6a3000.usb function USB2BH group USBB
+admin@artesyn-shelf:~# cat /sys/kernel/debug/gpio
 gpiochip1: GPIOs 780-815, parent: platform/1e780800.gpio, 1e780800.gpio:
-gpiochip0: GPIOs 816-1023, parent: platform/1e780000.gpio, 1e780000.gpio:
 
-rg in kernel source no result
+gpiochip0: GPIOs 816-1023, parent: platform/1e780000.gpio, 1e780000.gpio:
+ gpio-825 (                    |gpio                ) out hi
+ gpio-826 (                    |gpio_monitor        ) in  lo IRQ
+ gpio-829 (                    |gpio                ) out hi
+ gpio-834 (                    |gpio                ) out hi
+ gpio-837 (                    |fault               ) out lo
+ gpio-839 (                    |gpio                ) out hi
+ gpio-840 (                    |gpio                ) out hi
+ gpio-842 (                    |gpio                ) out hi
+ gpio-843 (                    |gpio                ) out hi
+ gpio-856 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-857 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-860 (                    |power               ) out lo
+ gpio-863 (                    |gpio_monitor        ) in  lo IRQ
+ gpio-864 (                    |gpio                ) out hi
+ gpio-865 (                    |gpio                ) out hi
+ gpio-867 (                    |gpio                ) out hi
+ gpio-868 (                    |gpio_monitor        ) in  lo IRQ
+ gpio-869 (                    |gpio                ) out hi
+ gpio-870 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-871 (                    |gpio                ) out hi
+ gpio-872 (                    |gpio_monitor        ) in  lo IRQ
+ gpio-873 (                    |gpio                ) out lo
+ gpio-874 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-875 (                    |gpio                ) out lo
+ gpio-877 (                    |gpio                ) out lo
+ gpio-888 (                    |gpio                ) out hi
+ gpio-891 (                    |gpio                ) out hi
+ gpio-894 (                    |gpio                ) out hi
+ gpio-895 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-922 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-923 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-924 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-948 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-952 (                    |gpio                ) out hi
+ gpio-953 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-954 (                    |gpio                ) out hi
+ gpio-955 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-956 (                    |gpio_monitor        ) in  lo IRQ
+ gpio-957 (                    |gpio_monitor        ) in  hi IRQ
+ gpio-958 (                    |gpio                ) out hi
+ gpio-959 (                    |gpio                ) out lo
+ gpio-964 (                    |gpio_monitor        ) in  hi IRQ
+admin@artesyn-shelf:~# strings $(which modbus-service) | grep -i tty
+/dev/ttyS%d
+admin@artesyn-shelf:~# grep -rn "tty" /etc/ 2>/dev/null | grep -i modbus
+admin@artesyn-shelf:~# cat /sys/kernel/debug/pinctrl/*/pinmux-pins | grep -v UNCLAIMED
+Pinmux settings per pin
+Format: pin (name): mux_owner|gpio_owner (strict) hog?
+pin 0 (M24): device 1e78a580.i2c-bus function I2C11 group I2C11
+pin 1 (M25): device 1e78a580.i2c-bus function I2C11 group I2C11
+pin 2 (L26): device 1e650018.mdio function MDIO4 group MDIO4
+pin 3 (K24): device 1e650018.mdio function MDIO4 group MDIO4
+pin 9 (K23): GPIO 1e780000.gpio:825
+pin 10 (H26): GPIO 1e780000.gpio:826
+pin 13 (G26): GPIO 1e780000.gpio:829
+pin 18 (H22): GPIO 1e780000.gpio:834
+pin 21 (F22): GPIO 1e780000.gpio:837
+pin 23 (G24): GPIO 1e780000.gpio:839
+pin 24 (F23): GPIO 1e780000.gpio:840
+pin 26 (F25): GPIO 1e780000.gpio:842
+pin 27 (E26): GPIO 1e780000.gpio:843
+pin 28 (F24): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 29 (E23): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 30 (E24): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 31 (E25): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 32 (D26): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 33 (D24): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 34 (C25): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 35 (C26): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 36 (C24): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 37 (B26): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 38 (B25): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 39 (B24): device 1e690000.ftgmac function RGMII4 group RGMII4
+pin 40 (D22): GPIO 1e780000.gpio:856
+pin 41 (E22): GPIO 1e780000.gpio:857
+pin 44 (C22): GPIO 1e780000.gpio:860
+pin 47 (A23): GPIO 1e780000.gpio:863
+pin 48 (E21): GPIO 1e780000.gpio:864
+pin 49 (B22): GPIO 1e780000.gpio:865
+pin 51 (A22): GPIO 1e780000.gpio:867
+pin 52 (A21): GPIO 1e780000.gpio:868
+pin 53 (E20): GPIO 1e780000.gpio:869
+pin 54 (D21): GPIO 1e780000.gpio:870
+pin 55 (B21): GPIO 1e780000.gpio:871
+pin 56 (A18): GPIO 1e780000.gpio:872
+pin 57 (B18): GPIO 1e780000.gpio:873
+pin 58 (C18): GPIO 1e780000.gpio:874
+pin 59 (A17): GPIO 1e780000.gpio:875
+pin 61 (B17): GPIO 1e780000.gpio:877
+pin 62 (C17): device 1e78a800.i2c-bus function I2C16 group I2C16
+pin 63 (E18): device 1e78a800.i2c-bus function I2C16 group I2C16
+pin 64 (D17): device 1e6e4100.jtag function JTAGM group JTAGM
+pin 65 (A16): device 1e6e4100.jtag function JTAGM group JTAGM
+pin 66 (E17): device 1e6e4100.jtag function JTAGM group JTAGM
+pin 67 (D16): device 1e6e4100.jtag function JTAGM group JTAGM
+pin 68 (C16): device 1e6e4100.jtag function JTAGM group JTAGM
+pin 72 (B20): GPIO 1e780000.gpio:888
+pin 75 (D20): GPIO 1e780000.gpio:891
+pin 78 (C20): GPIO 1e780000.gpio:894
+pin 79 (D19): GPIO 1e780000.gpio:895
+pin 80 (A11): device 1e78a280.i2c-bus function I2C5 group I2C5
+pin 81 (C11): device 1e78a280.i2c-bus function I2C5 group I2C5
+pin 82 (D12): device 1e78a300.i2c-bus function I2C6 group I2C6
+pin 83 (E13): device 1e78a300.i2c-bus function I2C6 group I2C6
+pin 84 (D11): device 1e78a380.i2c-bus function I2C7 group I2C7
+pin 85 (E11): device 1e78a380.i2c-bus function I2C7 group I2C7
+pin 86 (F13): device 1e78a400.i2c-bus function I2C8 group I2C8
+pin 87 (E12): device 1e78a400.i2c-bus function I2C8 group I2C8
+pin 88 (D15): device 1e78a480.i2c-bus function I2C9 group I2C9
+pin 89 (A14): device 1e78a480.i2c-bus function I2C9 group I2C9
+pin 92 (C15): device 1e78e000.serial function TXD3 group TXD3
+pin 93 (F15): device 1e78e000.serial function RXD3 group RXD3
+pin 102 (C13): device 1e783000.serial function TXD1 group TXD1
+pin 103 (D13): device 1e783000.serial function RXD1 group RXD1
+pin 106 (N25): GPIO 1e780000.gpio:922
+pin 107 (N24): GPIO 1e780000.gpio:923
+pin 108 (P26): GPIO 1e780000.gpio:924
+pin 110 (N26): device 1e78d000.serial function TXD2 group TXD2
+pin 111 (M26): device 1e78d000.serial function RXD2 group RXD2
+pin 132 (Y26): GPIO 1e780000.gpio:948
+pin 136 (V25): GPIO 1e780000.gpio:952
+pin 137 (U24): GPIO 1e780000.gpio:953
+pin 138 (V24): GPIO 1e780000.gpio:954
+pin 139 (V26): GPIO 1e780000.gpio:955
+pin 140 (U25): GPIO 1e780000.gpio:956
+pin 141 (T23): GPIO 1e780000.gpio:957
+pin 142 (W26): GPIO 1e780000.gpio:958
+pin 143 (U26): GPIO 1e780000.gpio:959
+pin 148 (R26): GPIO 1e780000.gpio:964
+pin 152 (AD20): device 1e6e9000.adc function ADC0 group ADC0
+pin 153 (AC18): device 1e6e9000.adc function ADC1 group ADC1
+pin 154 (AE19): device 1e6e9000.adc function ADC2 group ADC2
+pin 155 (AD19): device 1e6e9000.adc function ADC3 group ADC3
+pin 156 (AC19): device 1e6e9000.adc function ADC4 group ADC4
+pin 157 (AB19): device 1e6e9000.adc function ADC5 group ADC5
+pin 158 (AB18): device 1e6e9000.adc function ADC6 group ADC6
+pin 159 (AE18): device 1e6e9000.adc function ADC7 group ADC7
+pin 160 (AB16): device 1e6e9100.adc function ADC8 group ADC8
+pin 161 (AA17): device 1e6e9100.adc function ADC9 group ADC9
+pin 162 (AB17): device 1e6e9100.adc function ADC10 group ADC10
+pin 163 (AE16): device 1e6e9100.adc function ADC11 group ADC11
+pin 164 (AC16): device 1e6e9100.adc function ADC12 group ADC12
+pin 165 (AA16): device 1e6e9100.adc function ADC13 group ADC13
+pin 166 (AD16): device 1e6e9100.adc function ADC14 group ADC14
+pin 167 (AC17): device 1e6e9100.adc function ADC15 group ADC15
+pin 184 (AE8): device 1e631000.spi function SPI2 group SPI2
+pin 185 (AA9): device 1e631000.spi function SPI2CS1 group SPI2CS1
+pin 186 (AC9): device 1e631000.spi function SPI2CS2 group SPI2CS2
+pin 187 (AF8): device 1e631000.spi function SPI2 group SPI2
+pin 188 (AB9): device 1e631000.spi function SPI2 group SPI2
+pin 189 (AD9): device 1e631000.spi function SPI2 group SPI2
+pin 190 (AF9): device 1e631000.spi function SPI2 group QSPI2
+pin 191 (AB10): device 1e631000.spi function SPI2 group QSPI2
+pin 200 (AC10): device 1e630000.spi function SPI1CS1 group SPI1CS1
+pin 201 (AD10): device 1e630000.spi function SPI1ABR group SPI1ABR
+pin 202 (AE10): device 1e630000.spi function SPI1WP group SPI1WP
+pin 203 (AB11): device 1e630000.spi function SPI1 group SPI1
+pin 204 (AC11): device 1e630000.spi function SPI1 group SPI1
+pin 205 (AA11): device 1e630000.spi function SPI1 group SPI1
+pin 206 (AD11): device 1e630000.spi function SPI1 group QSPI1
+pin 207 (AF10): device 1e630000.spi function SPI1 group QSPI1
+pin 232 (AB4): device 1e750100.sdhci function EMMC group EMMCG4
+pin 233 (AA4): device 1e750100.sdhci function EMMC group EMMCG4
+pin 234 (AC4): device 1e750100.sdhci function EMMC group EMMCG4
+pin 235 (AA5): device 1e750100.sdhci function EMMC group EMMCG4
+pin 236 (Y5): device 1e750100.sdhci function EMMC group EMMCG4
+pin 237 (AB5): device 1e750100.sdhci function EMMC group EMMCG4
+pin 238 (AB6): device 1e750100.sdhci function EMMC group EMMCG4
+pin 239 (AC5): device 1e750100.sdhci function EMMC group EMMCG4
+pin 252 (A4): device 1e6a1000.usb function USB2AH group USBA
+pin 253 (B4): device 1e6a1000.usb function USB2AH group USBA
+pin 254 (A6): device 1e6a3000.usb function USB2BH group USBB
+pin 255 (B6): device 1e6a3000.usb function USB2BH group USBB
