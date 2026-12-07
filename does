@@ -1,58 +1,19 @@
- rg -i 'gpio|485'                          
-CMakeLists.txt
-44:target_link_libraries(${PROJECT_NAME} systemd pthread gpiod m)
+wrynose:
 
-modbus-service.c
-191:    (void)sprintf(&s_modbus_rtu.s_modbus_cfg.s_rts_cfg.s_devchip[0], "%s", MODBUS_RTS_GPIO_CHIP);
-192:    s_modbus_rtu.s_modbus_cfg.s_rts_cfg.u8_pin_number           = MODBUS_RTS_GPIO_LINE;
-
-include/modbus-master.h
-31:    #define MODBUS_RTS_GPIO_CHIP                        "/dev/gpiochip0"
-32:    #define MODBUS_RTS_GPIO_LINE                        (101)
-
-include/uart.h
-73:        , UART_MODE_RS485_HALF_DUPLEX       = (1 << 1)
-74:        , UART_MODE_RS485_FULL_DUPLEX       = (1 << 2)
-76:        , UART_MODE_RS485_MASK              = (UART_MODE_RS485_HALF_DUPLEX | UART_MODE_RS485_FULL_DUPLEX)
-
-src/modbus-master.c
-17:#include <gpiod.h>
-34:static struct gpiod_line *modbusRtuGpioLine;
-35:static struct gpiod_chip *gpioChip;
-64:        gpioChip            = gpiod_chip_open(s_modbus_cfg->s_rts_cfg.s_devchip);
-65:        modbusRtuGpioLine   = gpiod_chip_get_line(gpioChip, s_modbus_cfg->s_rts_cfg.u8_pin_number);
-66:        if(0 != gpiod_line_request_output(modbusRtuGpioLine, "gpio", 1))
-102:    if (NULL != gpioChip)
-104:        (void)gpiod_line_release(modbusRtuGpioLine);
-105:        (void)gpiod_chip_close(gpioChip);
-352:    if (NULL != modbusRtuGpioLine)
-354:        r = gpiod_line_set_value(modbusRtuGpioLine, 1);
-364:    if (NULL != modbusRtuGpioLine)
-366:        r = gpiod_line_set_value(modbusRtuGpioLine, 0);
-
-src/uart.c
-36:static struct serial_rs485 old_rs485    = { 0 };
-137:                    else if ( (UART_MODE_RS485_MASK & e_mode ) )
-139:                        if ( 0 > ioctl (fd, TIOCGRS485, &old_rs485) )
-145:                            struct serial_rs485 rs485conf = { 0 };
-147:                            memcpy(&rs485conf, &old_rs485, sizeof(struct serial_rs485));
-149:                            rs485conf.flags |= SER_RS485_ENABLED;
-150:                            rs485conf.flags |= SER_RS485_RTS_ON_SEND;
-151:                            rs485conf.flags &= ~(SER_RS485_RTS_AFTER_SEND);
-153:                            if (UART_MODE_RS485_FULL_DUPLEX == e_mode)
-155:                                rs485conf.flags |= SER_RS485_RX_DURING_TX;
-159:                                rs485conf.flags &= ~(SER_RS485_RX_DURING_TX);
-162:                            if ( 0 > ioctl (fd, TIOCSRS485, &rs485conf) )
-205:                else if ( (UART_MODE_RS485_MASK & e_mode ))
-207:                    if (0 > ioctl (fd, TIOCSRS485, &old_rs485) )
-
+without thge change in dts
+admin@artesyn-shelf:~# dmesg | grep -i -E "ttyS2|1e78e000|gpio|rts"
+octl(fd,0x542E,b);print(hex(struct.unpack('I',b[:4])[0]))"[    0.000000] Kernel command line: console=ttyS2,115200n8 root=/dev/mmcblk0p5 rootwait rw
+[    0.319442] Serial: 8250/16550 driver, 17 ports, IRQ sharing enabled
+[    0.331445] 1e78e000.serial: ttyS2 at MMIO 0x1e78e000 (irq = 36, base_baud = 115384) is a 16550A
+[    0.331505] printk: legacy console [ttyS2] enabled
+[    9.535180] systemd[1]: Expecting device /dev/ttyS2...
 admin@artesyn-shelf:~# cat /proc/tty/driver/serial
 serinfo:1.0 driver revision:
-0: uart:16550A mmio:0x1E783000 irq:50 tx:0 rx:0
-1: uart:16550A mmio:0x1E78D000 irq:52 tx:0 rx:0
-2: uart:16550A mmio:0x1E78E000 irq:53 tx:9946 rx:0 RTS|CTS|DTR|DSR|CD
+0: uart:16550A mmio:0x1E783000 irq:33 tx:30 rx:0
+1: uart:16550A mmio:0x1E78D000 irq:35 tx:0 rx:0
+2: uart:16550A mmio:0x1E78E000 irq:36 tx:56367 rx:3509 RTS|CTS|DTR|DSR|CD
 3: uart:unknown port:00000000 irq:0
-4: uart:16550A mmio:0x1E784000 irq:51 tx:99 rx:0 RTS|CTS|DTR|DSR|CD
+4: uart:16550A mmio:0x1E784000 irq:34 tx:510 rx:0 RTS|CTS|DTR|DSR|CD
 5: uart:unknown port:00000000 irq:0
 6: uart:unknown port:00000000 irq:0
 7: uart:unknown port:00000000 irq:0
@@ -65,5 +26,114 @@ serinfo:1.0 driver revision:
 14: uart:unknown port:00000000 irq:0
 15: uart:unknown port:00000000 irq:0
 16: uart:unknown port:00000000 irq:0
+admin@artesyn-shelf:~# cat /sys/kernel/debug/gpio | grep 917
+admin@artesyn-shelf:~# python3 -c "import fcntl,os,struct;fd=os.open('/dev/ttyS2',os.O_RDWR|os.O_NOCTTY);b=bytearray(32);fcntl.ioctl(fd,0x542E,b);print(hex(struct.unpack('I',b[:4])[0]))"
+0x2
+admin@artesyn-shelf:~#
 
-I mean if there's really missing, how can we add those missing? like add in the dts or what? I will fierst test to add in dunfell
+
+with the change
+wait, changing uart3 into that, the device doesnt boot normally
+[   68.821611] systemd[1]: Queued start job for default target Multi-User System.
+[   69.944396] systemd[1]: Created slice Slice /system/getty.
+[  OK  ] Created slice Slice /system/getty.
+[   69.982514] systemd[1]: Created slice Slice /system/modprobe.
+[  OK  ] Created slice Slice /system/modprobe.
+[   70.022398] systemd[1]: Created slice Slice /system/serial-getty.
+[  OK  ] Created slice Slice /system/serial-getty.
+[   70.062558] systemd[1]: Created slice Slice /system/systemd-fsck.
+[  OK  ] Created slice Slice /system/systemd-fsck.
+[   70.101140] systemd[1]: Created slice User and Session Slice.
+[  OK  ] Created slice User and Session Slice.
+[   70.132336] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+[  OK  ] Started Dispatch Password Requests to Console Directory Watch.
+[   70.162224] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+[  OK  ] Started Forward Password Requests to Wall Directory Watch.
+[   70.191909] systemd[1]: Expecting device /dev/mmcblk0p1...
+         Expecting device /dev/mmcblk0p1...
+[   70.221771] systemd[1]: Expecting device /dev/mmcblk0p2...
+         Expecting device /dev/mmcblk0p2...
+[   70.251754] systemd[1]: Expecting device /dev/mmcblk0p3...
+         Expecting device /dev/mmcblk0p3...
+[   70.281728] systemd[1]: Expecting device /dev/mmcblk0p7...
+         Expecting device /dev/mmcblk0p7...
+[   70.311738] systemd[1]: Expecting device /dev/ttyS2...
+         Expecting device /dev/ttyS2...
+[   70.341737] systemd[1]: Expecting device /dev/ttyS4...
+         Expecting device /dev/ttyS4...
+[   70.372174] systemd[1]: Reached target Remote File Systems.
+[  OK  ] Reached target Remote File Systems.
+[   70.401906] systemd[1]: Reached target Slice Units.
+[  OK  ] Reached target Slice Units.
+[   70.431972] systemd[1]: Reached target Swaps.
+[  OK  ] Reached target Swaps.
+[   70.462889] systemd[1]: Listening on Syslog Socket.
+[  OK  ] Listening on Syslog Socket.
+[   70.505048] systemd[1]: Listening on Query the User Interactively for a Password.
+[  OK  ] Listening on Query the User Interactively for a Password.
+[   70.551256] systemd[1]: Listening on Credential Encryption/Decryption.
+[  OK  ] Listening on Credential Encryption/Decryption.
+[   70.595204] systemd[1]: Listening on Factory Reset Management.
+[  OK  ] Listening on Factory Reset Management.
+[   70.622556] systemd[1]: Journal Audit Socket skipped, unmet condition check ConditionSecurity=audit
+[   70.633761] systemd[1]: Listening on Journal Socket (/dev/log).
+[  OK  ] Listening on Journal Socket (/dev/log).
+[   70.662735] systemd[1]: Listening on Journal Sockets.
+[  OK  ] Listening on Journal Sockets.
+[   70.706395] systemd[1]: Listening on Console Output Muting Service Socket.
+[  OK  ] Listening on Console Output Muting Service Socket.
+[   70.743101] systemd[1]: Listening on Network Management Resolve Hook Socket.
+[  OK  ] Listening on Network Management Resolve Hook Socket.
+[   70.773098] systemd[1]: Listening on Network Management Varlink Socket.
+[  OK  ] Listening on Network Management Varlink Socket.
+[   70.802817] systemd[1]: Listening on Network Management Netlink Socket.
+[  OK  ] Listening on Network Management Netlink Socket.
+[   70.832604] systemd[1]: Listening on Resolve Monitor Varlink Socket.
+[  OK  ] Listening on Resolve Monitor Varlink Socket.
+[   70.862497] systemd[1]: Listening on Resolve Service Varlink Socket.
+[  OK  ] Listening on Resolve Service Varlink Socket.
+[   70.892693] systemd[1]: Listening on udev Control Socket.
+[  OK  ] Listening on udev Control Socket.
+[   70.922391] systemd[1]: Listening on udev Kernel Socket.
+[  OK  ] Listening on udev Kernel Socket.
+[   70.952534] systemd[1]: Listening on udev Varlink Socket.
+[  OK  ] Listening on udev Varlink Socket.
+[   70.982580] systemd[1]: Listening on User Database Manager Socket.
+[  OK  ] Listening on User Database Manager Socket.
+[   71.012786] systemd[1]: Huge Pages File System skipped, unmet condition check ConditionPathExists=/sys/kernel/mm/hugepages
+[   71.026133] systemd[1]: POSIX Message Queue File System skipped, unmet condition check ConditionPathExists=/proc/sys/fs/mqueue
+[   71.053681] systemd[1]: Mounting Kernel Debug File System...
+         Mounting Kernel Debug File System...
+[   71.114832] systemd[1]: Mounting Kernel Trace File System...
+         Mounting Kernel Trace File System...
+[   71.153973] systemd[1]: Create List of Static Device Nodes skipped, unmet condition check ConditionFileNotEmpty=/lib/modules/6.18.60-114dcb001b7e-00248-g114dcb001b7e-dirty/modules.devname
+[   71.181884] systemd[1]: Load Kernel Module configfs skipped, unmet condition check ConditionKernelModuleLoaded=!configfs
+[   71.207004] systemd[1]: Mounting Kernel Configuration File System...
+         Mounting Kernel Configuration File System...
+[   71.232077] systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+[   71.272039] systemd[1]: Starting Load Kernel Module fuse...
+         Starting Load Kernel Module fuse...
+[   71.322110] systemd[1]: Started Boot Process Profiler.
+[  OK  ] Started Boot Process Profiler.
+[   71.362201] systemd[1]: File System Check on Root Device skipped, unmet condition check ConditionPathIsReadWrite=!/
+[   71.414256] systemd[1]: Starting Journal Service...
+         Starting Journal Service...
+[   71.452888] systemd[1]: Starting Load Kernel Modules...
+         Starting Load Kernel Modules...
+[   71.504082] systemd[1]: Starting Generate Network Units from Kernel Command Line...
+         Starting Generate Network Units from Kernel Command Line...
+[   71.566498] systemd[1]: Starting Remount Root and Kernel File Systems...
+         Starting Remount Root and Kernel File Systems...
+[   71.674886] systemd-journald[253]: Collecting audit messages is disabled.
+[   71.698171] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+         Starting Create Static Device Nodes in /dev gracefully...
+[   71.802576] systemd[1]: Starting Load udev Rules from Credentials...
+         Starting Load udev Rules from Credentials...
+[   71.853949] EXT4-fs (mmcblk0p6): re-mounted 76cbe4c7-b2c0-4a64-8fd6-8bfedd5fbb47.
+[   71.884854] systemd[1]: Starting Coldplug All udev Devices...
+         Starting Coldplug All udev Devices...
+[   72.230212] systemd[1]: Started Journal Service.
+[  OK  ] Started Journal Service.
+[   74.171521] random: crng init done
+[  OK  ] Mounted Kernel Debug File System.
+
