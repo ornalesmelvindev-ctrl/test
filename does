@@ -1,3 +1,16 @@
-"We use an RS485 transceiver as our communication medium, running Modbus RTU to communicate with the PSUs.
-The issue is that we are currently operating strictly in standard UART mode without control over the RS485 DE/RE (Driver Enable/Receiver Enable) pin, which is required to switch between transmit and receive modes on a half-duplex bus."
 
+admin@artesyn-shelf:~# ls -l /proc/$(pidof modbus-service)/fd
+total 0
+lr-x------ 1 admin root 64 Dec  4 08:50 0 -> /dev/null
+lrwx------ 1 admin root 64 Dec  4 08:50 1 -> socket:[22524]
+lrwx------ 1 admin root 64 Dec  4 08:50 2 -> socket:[22524]
+lrwx------ 1 admin root 64 Dec  4 08:50 3 -> anon_inode:[eventpoll]
+lrwx------ 1 admin root 64 Dec  4 08:50 4 -> anon_inode:[signalfd]
+lrwx------ 1 admin root 64 Dec  4 08:50 5 -> socket:[23283]
+lrwx------ 1 admin root 64 Dec  4 08:50 6 -> anon_inode:[timerfd]
+admin@artesyn-shelf:~# cat /sys/kernel/debug/pinctrl/*/pinmux-pins | grep -i rts
+admin@artesyn-shelf:~# cat /sys/kernel/debug/gpio | grep -i -E "485|de|re"
+gpiochip1: GPIOs 780-815, parent: platform/1e780800.gpio, 1e780800.gpio:
+gpiochip0: GPIOs 816-1023, parent: platform/1e780000.gpio, 1e780000.gpio:
+
+rg in kernel source no result
