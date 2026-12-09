@@ -1,82 +1,18 @@
-qqqq
-I am not sure why it is not set
-melvin@EWDAPP10:~/dev/projects/final-wrynose/ewd-orv3-pmc/artesyn-shelf/openbmc/meta-aspeed$ grep -r CONFIG_I2C_ASPEED .
-./recipes-kernel/linux/linux-aspeed/aspeed-g4/defconfig:CONFIG_I2C_ASPEED=y
-./recipes-kernel/linux/linux-aspeed/aspeed-g5/defconfig:CONFIG_I2C_ASPEED=y
-./recipes-kernel/linux/linux-aspeed/aspeed-g6/defconfig:CONFIG_I2C_ASPEED=y
-melvin@EWDAPP10:~/dev/projects/final-wrynose/ewd-orv3-pmc/artesyn-shelf/openbmc/meta-aspeed$ grep -r CONFIG_I2C_ASPEED . ../../ewd-meta-orv3-artesyn/meta-artesyn-bsp/recipes-kernel/linux/
-./recipes-kernel/linux/linux-aspeed/aspeed-g4/defconfig:CONFIG_I2C_ASPEED=y
-./recipes-kernel/linux/linux-aspeed/aspeed-g5/defconfig:CONFIG_I2C_ASPEED=y
-./recipes-kernel/linux/linux-aspeed/aspeed-g6/defconfig:CONFIG_I2C_ASPEED=y
-../../ewd-meta-orv3-artesyn/meta-artesyn-bsp/recipes-kernel/linux/linux-aspeed/devtool-fragment.cfg:CONFIG_I2C_ASPEED=y
-../../ewd-meta-orv3-artesyn/meta-artesyn-bsp/recipes-kernel/linux/linux-aspeed/devtool-fragment.cfg:CONFIG_I2C_ASPEED_RESET=y
-../../ewd-meta-orv3-artesyn/meta-artesyn-bsp/recipes-kernel/linux/linux-aspeed/devtool-fragment.cfg:# CONFIG_I2C_ASPEED is not set
+ISSUE & MIGRATION SUMMARY (Dunfell 5.4 -> Wrynose 6.18 on AST2600 / artesyn-shelf)
 
-linux-aspeed.bbappend
-FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
+1. SYMPTOMS:
+   - After enabling CONFIG_I2C_ASPEED=y in Wrynose (6.18), all I2C bus adapters (i2c-4, 5, 6, 7, 8, 10, 15) and DT slave nodes register under /sys/bus/i2c/devices.
+   - Bus 10 devices (10-0052 at24, 10-0068 rtc-m41t80) bind and work properly.
+   - Bus 4 (4-0062) and Bus 8 (8-0062) PCA9633 LED controllers fail to bind to leds-pca963x, and 'i2cdetect -y 4' / 'i2cdetect -y 8' do not detect any ACK at 0x62 (whereas Dunfell 5.4 shows 'UU' at 0x62 and binds leds-pca963x).
 
-# Kernel source/branch/SRCREV/LIC_FILES_CHKSUM now come from the layer's
-# linux-aspeed recipe (openbmc/openbmc meta-aspeed), so they are not set here.
+2. WHAT HAS ALREADY BEEN VERIFIED & RULED OUT:
+   - Kernel Config: CONFIG_I2C_ASPEED=y, CONFIG_NEW_LEDS=y, CONFIG_LEDS_CLASS=y, and CONFIG_LEDS_PCA963X=y are all enabled in /proc/config.gz.
+   - Device Tree & Pinmux: Both i2c@280 (bus 4) and i2c@480 (bus 8) have valid pinctrl-0 properties in the live DT, and /sys/kernel/debug/pinctrl/.../pinmux-pins confirms pins A11/C11 (I2C5/i2c-4) and D15/A14 (I2C9/i2c-8) are properly claimed by 1e78a280.i2c and 1e78a480.i2c.
+   - GPIOs: All gpiochip0 output states in /sys/kernel/debug/gpio match Dunfell 1-for-1 (no missing board-level GPIO reset/enable line).
+   - Bus Electrical State: i2cdetect completes immediately with zero timeout/bus-busy errors in dmesg, confirming SCL/SDA are not stuck low.
 
-SRC_URI += "file://aspeed-ast2600-artesyn.dts \
-            file://devtool-fragment.cfg \
-            file://0001-serial-8250_of-add-no-temt-interrupt-device-tree-pro.patch \
-            "
+3. ROOT CAUSE & NEXT STEPS:
+   - Minor DTS cleanup needed: 'nxp,totem-pole' is currently listed inside 'compatible' instead of as a standalone boolean property, and 'bus-frequency' (used by Dunfell's vendor i2c-new-aspeed) should be verified against 'clock-frequency' (used by upstream 6.18 i2c-aspeed).
+   - Hardware register difference: Dunfell used Aspeed's vendor 'i2c-new-aspeed' + 'i2cg' global driver (which initialized I2C Global registers 0x1e78a000 / 0x1e78a00c and base clocks), whereas upstream 6.18 uses 'i2c-aspeed'.
+   - Next action: Compare 'devmem 0x1e78a000', 'devmem 0x1e78a00c', 'devmem 0x1e6e2418', and 'devmem 0x1e6e24b8' between Dunfell and Wrynose (and check &i2c10 vs &i2c4/&i2c8 DTS properties) to identify the exact register or clock-frequency difference preventing 0x62 from ACKing on buses 4 and 8.
 
-# SRC_URI += "file://0001-serial-8250-Fix-stuck-THRI-using-em485-for-ports-wit.patch"
-# SRC_URI += "file://0002-serial-8250-Handle-ports-without-TEMT-isr-using-em48.patch"
-# SRC_URI += "file://0003-soc-aspeed-Add-lpc-rs485-driver.patch"
-# SRC_URI += "file://0004-arm-configs-aspeed_g6-enable-CONFIG_ASPEED_UART_RS48.patch"
-# SRC_URI += "file://0005-dt-bindings-misc-Bindings-doc-for-aspeed-lpc-rs485.patch"
-# SRC_URI += "file://0006-serial-8250-Add-support-for-rs485-to-8250_aspeed.patch"
-# SRC_URI += "file://0007-net-phy-broadcom-custom-phy-led-settings.patch"
-# SRC_URI += "file://0008-net-phy-broadcom-interchange-custom-lom-config-for-l.patch"
-# SRC_URI += "file://0009-net-phy-broadcom-switch-fix.patch"
-# SRC_URI += "file://0010-mmc-aspeed-fix-sdhci-software-reset-and-runtime-tuning.patch"
-
-### openbmc/linux ###
-LINUX_VERSION = "6.18.60"
-SRCREV = "114dcb001b7e0e46dd57b7826f86ad4a97de6708"
-
-### AspeedTech-BMC/linux ###
-# KBRANCH = "aspeed-master-v6.18"
-# KSRC = "git://github.com/AspeedTech-BMC/linux;protocol=https;branch=${KBRANCH}"
-# SRCREV = "d0202dc0f7bcd587bfa6a7860334c6d0968df1a8"
-# KERNEL_VERSION_SANITY_SKIP = "1"
-
-LINUX_VERSION_EXTENSION = "-${@d.getVar('SRCREV')[0:12]}"
-
-KERNEL_MODULE_AUTOLOAD += "at24"
-
-DEPENDS += "lzop-native"
-
-inherit kernel-uboot
-
-# Since Linux 6.5 the Aspeed device trees live in arch/arm/boot/dts/aspeed/
-DTS_SUBDIR = "arch/arm/boot/dts/aspeed"
-
-do_configure:append() {
-    # ${UNPACKDIR}, not ${WORKDIR}: local files are unpacked there in Wrynose
-    cp ${UNPACKDIR}/aspeed-ast2600-artesyn.dts ${S}/${DTS_SUBDIR}/
-    # guard so re-running do_configure doesn't append the line twice
-    grep -q 'aspeed-ast2600-artesyn.dtb' ${S}/${DTS_SUBDIR}/Makefile || \
-        echo 'dtb-$(CONFIG_ARCH_ASPEED) += aspeed-ast2600-artesyn.dtb' >> ${S}/${DTS_SUBDIR}/Makefile
-}
-
-do_deploy:append() {
-    install -d ${DEPLOYDIR}
-
-    # Copy kernel-uboot artifacts (linux.bin and linux_comp) into DEPLOYDIR for sstate tracking
-    for f in linux.bin linux_comp; do
-        if [ -f "${B}/${f}" ]; then
-            install -m 0644 ${B}/${f} ${DEPLOYDIR}/${f}
-        elif [ -f "${B}/arch/arm/boot/${f}" ]; then
-            install -m 0644 ${B}/arch/arm/boot/${f} ${DEPLOYDIR}/${f}
-        fi
-    done
-
-    # Ensure the compiled Artesyn DTB is in DEPLOYDIR
-    if [ -f "${B}/${DTS_SUBDIR}/aspeed-ast2600-artesyn.dtb" ]; then
-        install -m 0644 ${B}/${DTS_SUBDIR}/aspeed-ast2600-artesyn.dtb ${DEPLOYDIR}/
-    fi
-}
