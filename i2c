@@ -1,121 +1,16 @@
 admin@artesyn-shelf:~# # dunfell
-admin@artesyn-shelf:~# ls -l /sys/bus/i2c/devices/4-0062/
-total 0
-lrwxrwxrwx 1 admin root    0 Dec  9 09:31 driver -> ../../../../../../../../bus/i2c/drivers/leds-pca963x
-drwxr-xr-x 6 admin root    0 Sep 20  2020 leds
--r--r--r-- 1 admin root 4096 Dec  9 09:35 modalias
--r--r--r-- 1 admin root 4096 Dec  4 08:48 name
-lrwxrwxrwx 1 admin root    0 Dec  9 09:35 of_node -> ../../../../../../../../firmware/devicetree/base/ahb/apb/bus@1e78a000/i2c-bus@280/pca9633
-drwxr-xr-x 2 admin root    0 Dec  7 01:38 power
-lrwxrwxrwx 1 admin root    0 Sep 20  2020 subsystem -> ../../../../../../../../bus/i2c
--rw-r--r-- 1 admin root 4096 Sep 20  2020 uevent
-admin@artesyn-shelf:~# tr '\0' ' ' < /sys/bus/i2c/devices/4-0062/of_node/compatible; echo
-nxp,pca9633 nxp,totem-pole
+admin@artesyn-shelf:~# cat /sys/bus/i2c/devices/4-0062/waiting_for_supplier
+cat: /sys/bus/i2c/devices/4-0062/waiting_for_supplier: No such file or directory
+admin@artesyn-shelf:~# cat /sys/kernel/debug/devices_deferred
+admin@artesyn-shelf:~# dmesg | grep -iE "supplier|deferred|fw_devlink"
+admin@artesyn-shelf:~# ls /proc/device-tree/ahb/apb/bus@1e78a000/i2c@280/pca9633/
+ls: cannot access '/proc/device-tree/ahb/apb/bus@1e78a000/i2c@280/pca9633/': No such file or directory
 admin@artesyn-shelf:~#
-admin@artesyn-shelf:~# cat /sys/kernel/debug/gpio
-gpiochip1: GPIOs 780-815, parent: platform/1e780800.gpio, 1e780800.gpio:
 
-gpiochip0: GPIOs 816-1023, parent: platform/1e780000.gpio, 1e780000.gpio:
- gpio-825 (                    |gpio                ) out hi
- gpio-826 (                    |gpio_monitor        ) in  lo IRQ
- gpio-829 (                    |gpio                ) out hi
- gpio-834 (                    |gpio                ) out hi
- gpio-837 (                    |fault               ) out lo
- gpio-839 (                    |gpio                ) out hi
- gpio-840 (                    |gpio                ) out hi
- gpio-842 (                    |gpio                ) out hi
- gpio-843 (                    |gpio                ) out hi
- gpio-856 (                    |gpio_monitor        ) in  hi IRQ
- gpio-857 (                    |gpio_monitor        ) in  hi IRQ
- gpio-860 (                    |power               ) out lo
- gpio-863 (                    |gpio_monitor        ) in  lo IRQ
- gpio-864 (                    |gpio                ) out hi
- gpio-865 (                    |gpio                ) out hi
- gpio-867 (                    |gpio                ) out hi
- gpio-868 (                    |gpio_monitor        ) in  lo IRQ
- gpio-869 (                    |gpio                ) out hi
- gpio-870 (                    |gpio_monitor        ) in  hi IRQ
- gpio-871 (                    |gpio                ) out hi
- gpio-872 (                    |gpio_monitor        ) in  lo IRQ
- gpio-873 (                    |gpio                ) out lo
- gpio-874 (                    |gpio_monitor        ) in  hi IRQ
- gpio-875 (                    |gpio                ) out lo
- gpio-877 (                    |gpio                ) out lo
- gpio-888 (                    |gpio                ) out hi
- gpio-891 (                    |gpio                ) out hi
- gpio-894 (                    |gpio                ) out hi
- gpio-895 (                    |gpio_monitor        ) in  hi IRQ
- gpio-922 (                    |gpio_monitor        ) in  hi IRQ
- gpio-923 (                    |gpio_monitor        ) in  hi IRQ
- gpio-924 (                    |gpio_monitor        ) in  hi IRQ
- gpio-948 (                    |gpio_monitor        ) in  hi IRQ
- gpio-952 (                    |gpio                ) out hi
- gpio-953 (                    |gpio_monitor        ) in  hi IRQ
- gpio-954 (                    |gpio                ) out hi
- gpio-955 (                    |gpio_monitor        ) in  hi IRQ
- gpio-956 (                    |gpio_monitor        ) in  lo IRQ
- gpio-957 (                    |gpio_monitor        ) in  hi IRQ
- gpio-958 (                    |gpio                ) out hi
- gpio-959 (                    |gpio                ) out lo
- gpio-964 (                    |gpio_monitor        ) in  hi IRQ
-
- admin@artesyn-shelf:~# # wrynose
-admin@artesyn-shelf:~# ls -l /sys/bus/i2c/devices/4-0062/
-total 0
--r--r--r-- 1 admin root 4096 Dec  9 09:35 modalias
--r--r--r-- 1 admin root 4096 Dec  9 09:29 name
-lrwxrwxrwx 1 admin root    0 Dec  9 09:35 of_node -> ../../../../../../../../firmware/devicetree/base/ahb/apb/bus@1e78a000/i2c@280/pca9633
-drwxr-xr-x 2 admin root    0 Dec  9 12:30 power
-lrwxrwxrwx 1 admin root    0 Dec  9 09:29 subsystem -> ../../../../../../../../bus/i2c
--rw-r--r-- 1 admin root 4096 Dec  9 09:29 uevent
--r--r--r-- 1 admin root 4096 Dec  9 12:30 waiting_for_supplier
-admin@artesyn-shelf:~# tr '\0' ' ' < /sys/bus/i2c/devices/4-0062/of_node/compatible; echo
-nxp,pca9633 nxp,totem-pole
-admin@artesyn-shelf:~#
-admin@artesyn-shelf:~# cat /sys/kernel/debug/gpio
-gpiochip0: 208 GPIOs, parent: platform/1e780000.gpio, 1e780000.gpio:
- gpio-9   (                    |gpio                ) out hi
- gpio-10  (                    |gpio_monitor        ) in  lo IRQ
- gpio-13  (                    |gpio                ) out hi
- gpio-18  (                    |gpio                ) out hi
- gpio-21  (                    |fault               ) out lo
- gpio-23  (                    |gpio                ) out hi
- gpio-24  (                    |gpio                ) out hi
- gpio-26  (                    |gpio                ) out hi
- gpio-27  (                    |gpio                ) out hi
- gpio-40  (                    |gpio_monitor        ) in  hi IRQ
- gpio-41  (                    |gpio_monitor        ) in  hi IRQ
- gpio-44  (                    |power               ) out lo
- gpio-47  (                    |gpio_monitor        ) in  lo IRQ
- gpio-48  (                    |gpio                ) out hi
- gpio-49  (                    |gpio                ) out hi
- gpio-51  (                    |gpio                ) out hi
- gpio-52  (                    |gpio_monitor        ) in  lo IRQ
- gpio-53  (                    |gpio                ) out hi
- gpio-54  (                    |gpio_monitor        ) in  hi IRQ
- gpio-55  (                    |gpio                ) out hi
- gpio-56  (                    |gpio_monitor        ) in  lo IRQ
- gpio-57  (                    |gpio                ) out lo
- gpio-58  (                    |gpio_monitor        ) in  hi IRQ
- gpio-59  (                    |gpio                ) out lo
- gpio-61  (                    |gpio                ) out lo
- gpio-72  (                    |gpio                ) out hi
- gpio-75  (                    |gpio                ) out hi
- gpio-78  (                    |gpio                ) out hi
- gpio-79  (                    |gpio_monitor        ) in  hi IRQ
- gpio-101 (                    |rts                 ) out lo
- gpio-106 (                    |gpio_monitor        ) in  hi IRQ
- gpio-107 (                    |gpio_monitor        ) in  hi IRQ
- gpio-108 (                    |gpio_monitor        ) in  hi IRQ
- gpio-132 (                    |gpio_monitor        ) in  hi IRQ
- gpio-136 (                    |gpio                ) out hi
- gpio-137 (                    |gpio_monitor        ) in  hi IRQ
- gpio-138 (                    |gpio                ) out hi
- gpio-139 (                    |gpio_monitor        ) in  hi IRQ
- gpio-140 (                    |gpio_monitor        ) in  lo IRQ
- gpio-141 (                    |gpio_monitor        ) in  hi IRQ
- gpio-142 (                    |gpio                ) out hi
- gpio-143 (                    |gpio                ) out lo
- gpio-148 (                    |gpio_monitor        ) in  hi IRQ
-
-gpiochip1: 36 GPIOs, parent: platform/1e780800.gpio, 1e780800.gpio:
+#wry
+admin@artesyn-shelf:~# cat /sys/bus/i2c/devices/4-0062/waiting_for_supplier
+0
+admin@artesyn-shelf:~# cat /sys/kernel/debug/devices_deferred
+admin@artesyn-shelf:~# dmesg | grep -iE "supplier|deferred|fw_devlink"
+admin@artesyn-shelf:~# ls /proc/device-tree/ahb/apb/bus@1e78a000/i2c@280/pca9633/
+'#address-cells'  '#size-cells'   blue@2   compatible   green@1   name   red@0   reg   unused@3
