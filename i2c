@@ -1,3 +1,4 @@
+qqqq
 I am not sure why it is not set
 melvin@EWDAPP10:~/dev/projects/final-wrynose/ewd-orv3-pmc/artesyn-shelf/openbmc/meta-aspeed$ grep -r CONFIG_I2C_ASPEED .
 ./recipes-kernel/linux/linux-aspeed/aspeed-g4/defconfig:CONFIG_I2C_ASPEED=y
