@@ -1,18 +1,23 @@
-ISSUE & MIGRATION SUMMARY (Dunfell 5.4 -> Wrynose 6.18 on AST2600 / artesyn-shelf)
+admin@artesyn-shelf:~# # dunfell
+admin@artesyn-shelf:~# dmesg | grep -iE "pca963|0062|4-0062"
+admin@artesyn-shelf:~# dmesg | grep -iE "pca963|0062|4-0062"
+admin@artesyn-shelf:~# grep -E "A11|C11" /sys/kernel/debug/pinctrl/*/pinmux-pins
+pin 0 (M24): device 1e78a580.i2c-bus function I2C11 group I2C11
+pin 1 (M25): device 1e78a580.i2c-bus function I2C11 group I2C11
+pin 80 (A11): device 1e78a280.i2c-bus function I2C5 group I2C5
+pin 81 (C11): device 1e78a280.i2c-bus function I2C5 group I2C5
+pin 163 (AE16): device 1e6e9100.adc function ADC11 group ADC11
+pin 204 (AC11): device 1e630000.spi function SPI1 group SPI1
+pin 205 (AA11): device 1e630000.spi function SPI1 group SPI1
 
-1. SYMPTOMS:
-   - After enabling CONFIG_I2C_ASPEED=y in Wrynose (6.18), all I2C bus adapters (i2c-4, 5, 6, 7, 8, 10, 15) and DT slave nodes register under /sys/bus/i2c/devices.
-   - Bus 10 devices (10-0052 at24, 10-0068 rtc-m41t80) bind and work properly.
-   - Bus 4 (4-0062) and Bus 8 (8-0062) PCA9633 LED controllers fail to bind to leds-pca963x, and 'i2cdetect -y 4' / 'i2cdetect -y 8' do not detect any ACK at 0x62 (whereas Dunfell 5.4 shows 'UU' at 0x62 and binds leds-pca963x).
-
-2. WHAT HAS ALREADY BEEN VERIFIED & RULED OUT:
-   - Kernel Config: CONFIG_I2C_ASPEED=y, CONFIG_NEW_LEDS=y, CONFIG_LEDS_CLASS=y, and CONFIG_LEDS_PCA963X=y are all enabled in /proc/config.gz.
-   - Device Tree & Pinmux: Both i2c@280 (bus 4) and i2c@480 (bus 8) have valid pinctrl-0 properties in the live DT, and /sys/kernel/debug/pinctrl/.../pinmux-pins confirms pins A11/C11 (I2C5/i2c-4) and D15/A14 (I2C9/i2c-8) are properly claimed by 1e78a280.i2c and 1e78a480.i2c.
-   - GPIOs: All gpiochip0 output states in /sys/kernel/debug/gpio match Dunfell 1-for-1 (no missing board-level GPIO reset/enable line).
-   - Bus Electrical State: i2cdetect completes immediately with zero timeout/bus-busy errors in dmesg, confirming SCL/SDA are not stuck low.
-
-3. ROOT CAUSE & NEXT STEPS:
-   - Minor DTS cleanup needed: 'nxp,totem-pole' is currently listed inside 'compatible' instead of as a standalone boolean property, and 'bus-frequency' (used by Dunfell's vendor i2c-new-aspeed) should be verified against 'clock-frequency' (used by upstream 6.18 i2c-aspeed).
-   - Hardware register difference: Dunfell used Aspeed's vendor 'i2c-new-aspeed' + 'i2cg' global driver (which initialized I2C Global registers 0x1e78a000 / 0x1e78a00c and base clocks), whereas upstream 6.18 uses 'i2c-aspeed'.
-   - Next action: Compare 'devmem 0x1e78a000', 'devmem 0x1e78a00c', 'devmem 0x1e6e2418', and 'devmem 0x1e6e24b8' between Dunfell and Wrynose (and check &i2c10 vs &i2c4/&i2c8 DTS properties) to identify the exact register or clock-frequency difference preventing 0x62 from ACKing on buses 4 and 8.
-
+admin@artesyn-shelf:~# # wrynose
+admin@artesyn-shelf:~# dmesg | grep -iE "pca963|0062|4-0062"
+admin@artesyn-shelf:~# dmesg | grep -iE "pca963|0062|4-0062"
+admin@artesyn-shelf:~# grep -E "A11|C11" /sys/kernel/debug/pinctrl/*/pinmux-pins
+pin 0 (M24): device 1e78a580.i2c function I2C11 group I2C11
+pin 1 (M25): device 1e78a580.i2c function I2C11 group I2C11
+pin 80 (A11): device 1e78a280.i2c function I2C5 group I2C5
+pin 81 (C11): device 1e78a280.i2c function I2C5 group I2C5
+pin 163 (AE16): device 1e6e9100.adc function ADC11 group ADC11
+pin 204 (AC11): device 1e630000.spi function SPI1 group QSPI1
+pin 205 (AA11): device 1e630000.spi function SPI1 group QSPI1
