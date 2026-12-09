@@ -36,3 +36,11 @@ scp: Connection closed
 ERROR: failed to copy the archive to 10.152.12.34.
 
 === FAILED: Push (exit code 1) - Local (WSL) · docker: yocto-builder-pmc:wrynose ===
+
+
+but manually worked on the same container
+melvin@yocto-builder:/work/ewd-orv3-pmc/artesyn-shelf$ cd build/
+melvin@yocto-builder:/work/ewd-orv3-pmc/artesyn-shelf/build$ scp tmp/work/armv7ahf-vfpv4d16-poky-linux-gnueabi/pmc-config-manager/1.0+git/image/usr/bin/cmpmc root@10.152.12.34:/usr/bin
+root@10.152.12.34's password:
+cmpmc                                                                                                                     100%  154KB   1.8MB/s   00:00
+melvin@yocto-builder:/work/ewd-orv3-pmc/artesyn-shelf/build$
