@@ -1,0 +1,35 @@
+I mean in dunfell
+admin@artesyn-shelf:~# ls /sys/bus/i2c/devices
+10-0052  10-0068  15-0050  4-0062  6-004f  6-0050  6-0052  8-0062  i2c-10  i2c-15  i2c-4  i2c-5  i2c-6  i2c-7  i2c-8
+admin@artesyn-shelf:~# dmesg | grep -i i2c
+[    0.032350] i2cg - base_clk0 : 1000000
+[    0.032400] i2cg - base_clk1 : 4000000
+[    0.032412] i2cg - base_clk2 : 10000000
+[    0.032424] i2cg - base_clk3 : 40000000
+[    0.032436] i2c global registered
+[    1.471886] i2c /dev entries driver
+[    1.477367] i2c_new_aspeed 1e78a280.i2c-bus: NEW-I2C: i2c-bus [4]: adapter [100 khz] mode [2]
+[    1.487957] i2c_new_aspeed 1e78a300.i2c-bus: NEW-I2C: i2c-bus [5]: adapter [100 khz] mode [2]
+[    1.498876] i2c_new_aspeed 1e78a380.i2c-bus: NEW-I2C: i2c-bus [6]: adapter [100 khz] mode [2]
+[    1.509437] i2c_new_aspeed 1e78a400.i2c-bus: NEW-I2C: i2c-bus [7]: adapter [100 khz] mode [2]
+[    1.520111] i2c_new_aspeed 1e78a480.i2c-bus: NEW-I2C: i2c-bus [8]: adapter [100 khz] mode [2]
+[    2.579281] i2c_new_aspeed 1e78a580.i2c-bus: NEW-I2C: i2c-bus [10]: adapter [100 khz] mode [2]
+[    2.590059] i2c_new_aspeed 1e78a800.i2c-bus: NEW-I2C: i2c-bus [15]: adapter [100 khz] mode [2]
+
+admin@artesyn-shelf:~# zcat /proc/config.gz | grep CONFIG_I2C_ASPEED
+# CONFIG_I2C_ASPEED is not set
+admin@artesyn-shelf:~# zcat /proc/config.gz | grep CONFIG_I2C_NEW_ASPEED
+CONFIG_I2C_NEW_ASPEED=y
+
+while in wrynose
+    admin@artesyn-shelf:~# ls /sys/bus/i2c/devices/10-0052/eeprom
+ls: cannot access '/sys/bus/i2c/devices/10-0052/eeprom': No such file or directory
+admin@artesyn-shelf:~# ls /sys/bus/i2c/devices
+admin@artesyn-shelf:~# dmesg | grep -i i2c
+[    5.665852] i2c_dev: i2c /dev entries driver
+admin@artesyn-shelf:~# zcat /proc/config.gz | grep CONFIG_I2C_ASPEED
+# CONFIG_I2C_ASPEED is not set
+admin@artesyn-shelf:~# zcat /proc/config.gz | grep CONFIG_I2C_NEW_ASPEED
+admin@artesyn-shelf:~# zcat /proc/config.gz | grep CONFIG_I2C_NEW_ASPEED
+admin@artesyn-shelf:~#
+
