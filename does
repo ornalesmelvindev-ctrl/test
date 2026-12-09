@@ -1,15 +1,8 @@
-using this one
-&uart1 {
-        status = "okay";
-        rts-gpios = <&gpio0 ASPEED_GPIO(M, 5) GPIO_ACTIVE_LOW>;
-        linux,rs485-enabled-at-boot-time;
-        rs485-rts-delay = <0 0>;
-};
+I dont want this folder thing, because my goal in here is for example
+repos under PMC, I can interchange the position, then for example
+under I/O, I want to move my_repo and drag into OTHERS column, will work
+I mean maybe for the folder thing, we can do the columns like shrinkable or like to minimize like that 
+for cleanliness?
 
-when simulating
-laptop to pmc works but pmc to laptop doesnt work
-
-by default, even in dunfell, without modifying the dts, 
-pmc to laptop works but laptop to pmc doesnt
-
-what is the best fix?
+Also I thing is for exmaple I want to interchange PMC and PSU whole column, I can as well
+is it possible?
