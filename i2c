@@ -1,76 +1,38 @@
-#wrynose
-admin@artesyn-shelf:~# echo 4-0062 > /sys/bus/i2c/drivers/leds-pca963x/bind
--sh: echo: write error: No such device or address
-admin@artesyn-shelf:~# ls /sys/bus/i2c/devices
-10-0052  10-0068  15-0050  4-0062  6-004f  6-0050  6-0052  8-0062  i2c-10  i2c-15  i2c-4  i2c-5  i2c-6  i2c-7  i2c-8
-admin@artesyn-shelf:~# dmesg | tail -20
-[   10.592118] systemd[1]: Started Boot Process Profiler.
-[   10.598773] systemd[1]: File System Check on Root Device skipped, unmet condition check ConditionPathIsReadWrite=!/
-[   10.634973] systemd[1]: Starting Journal Service...
-[   10.695236] systemd[1]: Starting Load Kernel Modules...
-[   10.742526] systemd[1]: Starting Generate Network Units from Kernel Command Line...
-[   10.811955] systemd[1]: Starting Remount Root and Kernel File Systems...
-[   10.838164] systemd-journald[252]: Collecting audit messages is disabled.
-[   10.865555] at24 10-0052: 8192 byte 24c64 EEPROM, writable, 16 bytes/write
-[   10.912060] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
-[   10.995102] systemd[1]: Starting Load udev Rules from Credentials...
-[   10.995447] EXT4-fs (mmcblk0p5): re-mounted 6e2a2b2c-0c83-499e-93c0-015fd473d4d0.
-[   11.107831] systemd[1]: Starting Coldplug All udev Devices...
-[   11.370095] systemd[1]: Started Journal Service.
-[   11.956589] systemd-journald[252]: Received client request to flush runtime journal.
-[   13.021564] random: crng init done
-[   18.011969] EXT4-fs (mmcblk0p2): mounted filesystem 38023603-18fb-4bb2-942a-4a99700fb9a0 r/w with ordered data mode. Quota mode: disabled.
-[   18.065705] EXT4-fs (mmcblk0p7): mounted filesystem e4b2faf0-3ae0-4fc6-800a-369121eaa548 r/w with ordered data mode. Quota mode: disabled.
-[   19.113715] ftgmac100 1e690000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
-[   21.314946] IPv6: eth0: IPv6 duplicate address fd12:3456:789a::120 used by aa:cb:e3:c2:c5:af detected!
-[   29.136301] EXT4-fs (mmcblk0p6): mounted filesystem 74c9b12e-f1ba-4dcb-aacf-0b3de17e4207 ro with ordered data mode. Quota mode: disabled.
-admin@artesyn-shelf:~# ls /proc/device-tree/ahb/apb/bus@1e78a000/i2c-bus@280/
-ls: cannot access '/proc/device-tree/ahb/apb/bus@1e78a000/i2c-bus@280/': No such file or directory
-admin@artesyn-shelf:~# ls /proc/device-tree/ahb/apb/bus@1e78a000/i2c-bus@280/pca9633/
-ls: cannot access '/proc/device-tree/ahb/apb/bus@1e78a000/i2c-bus@280/pca9633/': No such file or directory
-admin@artesyn-shelf:~# ls /proc/device-tree/ahb/apb/bus@1e78a000/i2c-bus@280/pca9^C3/
-admin@artesyn-shelf:~# ^C
-admin@artesyn-shelf:~# ^C
-admin@artesyn-shelf:~# ^C
-^C
-admin@artesyn-shelf:~# ls /proc/device-tree/ahb/apb/bus@1e78a000/i2c@280/
-'#address-cells'   bus-frequency   compatible   name      pinctrl-0       reg      status
-'#size-cells'      clocks          interrupts   pca9633   pinctrl-names   resets
-admin@artesyn-shelf:~# ls /proc/device-tree/ahb/apb/bus@1e78a000/i2c@280/pca9633
-'#address-cells'  '#size-cells'   blue@2   compatible   green@1   name   red@0   reg   unused@3
-
-
 #dunfell
-admin@artesyn-shelf:~# echo 4-0062 > /sys/bus/i2c/drivers/leds-pca963x/bind
--sh: echo: write error: No such device
-admin@artesyn-shelf:~# ls /sys/bus/i2c/devices
-10-0052  10-0068  15-0050  4-0062  6-004f  6-0050  6-0052  8-0062  i2c-10  i2c-15  i2c-4  i2c-5  i2c-6  i2c-7  i2c-8
-admin@artesyn-shelf:~# dmesg | tail -20
-[243837.589406] IPv4: martian source 192.168.0.120 from 10.152.12.34, on dev eth0
-[243837.597585] ll header: 00000000: 26 87 cb 7d 57 1b 26 87 cb 7d 57 1b 08 06
-[243838.868673] IPv4: martian source 192.168.0.120 from 10.152.12.34, on dev eth0
-[243838.876893] ll header: 00000000: 26 87 cb 7d 57 1b 26 87 cb 7d 57 1b 08 06
-[243847.318595] IPv4: martian source 192.168.0.120 from 10.152.12.34, on dev eth0
-[243847.326815] ll header: 00000000: 26 87 cb 7d 57 1b 26 87 cb 7d 57 1b 08 06
-[243912.344871] IPv4: martian source 192.168.0.120 from 10.152.12.34, on dev eth0
-[243912.353052] ll header: 00000000: ff ff ff ff ff ff 26 87 cb 7d 57 1b 08 06
-[261968.735907] ICMPv6: NA: aa:cb:e3:c2:c5:af advertised our address fd12:3456:789a::120 on eth0!
-[267198.898242] IPv4: martian source 192.168.0.120 from 10.152.12.34, on dev eth0
-[267198.906387] ll header: 00000000: 26 87 cb 7d 57 1b 26 87 cb 7d 57 1b 08 06
-[267200.178759] IPv4: martian source 192.168.0.120 from 10.152.12.34, on dev eth0
-[267200.186960] ll header: 00000000: 26 87 cb 7d 57 1b 26 87 cb 7d 57 1b 08 06
-[267208.628092] IPv4: martian source 192.168.0.120 from 10.152.12.34, on dev eth0
-[267208.636272] ll header: 00000000: 26 87 cb 7d 57 1b 26 87 cb 7d 57 1b 08 06
-[406705.838616] ICMPv6: NA: aa:cb:e3:c2:c5:af advertised our address fd12:3456:789a::120 on eth0!
-[430781.497537] ICMPv6: NA: aa:cb:e3:c2:c5:af advertised our address fd12:3456:789a::120 on eth0!
-[431041.003457] ICMPv6: NA: aa:cb:e3:c2:c5:af advertised our address fd12:3456:789a::120 on eth0!
-[431082.172252] ICMPv6: NA: aa:cb:e3:c2:c5:af advertised our address fd12:3456:789a::120 on eth0!
-[434443.162232] ICMPv6: NA: aa:cb:e3:c2:c5:af advertised our address fd12:3456:789a::120 on eth0!
-admin@artesyn-shelf:~#
-admin@artesyn-shelf:~# ls /proc/device-tree/ahb/apb/bus@1e78a000/i2c-bus@280/
-#address-cells    #size-cells    clocks      interrupts  pca9633    pinctrl-names  resets
-#interrupt-cells  bus-frequency  compatible  name        pinctrl-0  reg            status
-admin@artesyn-shelf:~# ls /proc/device-tree/ahb/apb/bus@1e78a000/i2c-bus@280/pca9633/
-#address-cells  #size-cells  blue@2  compatible  green@1  name  red@0  reg  unused@3
+#
+#admin@artesyn-shelf:~# for a in 0x1e780000 0x1e780004 0x1e780020 0x1e780024 0x1e780070 0x1e780074 0x1e780078 0x1e78007c 0x1e780080 0x1e780084 0x1e780088 0x1e78008c 0x1e7801e0 0x1e7801e4 0x1e7801e8 0x1e7801ec; do echo -n "$a "; devmem2 $a w | grep -o "0x[0-9A-Fa-f]*$"; done
+0x1e780000 0x1FA4ABAB
+0x1e780004 0x0DA42200
+0x1e780020 0xC4EB4304
+0x1e780024 0x2AAB1000
+0x1e780070 0x3FFFFF03
+0x1e780074 0x00004900
+0x1e780078 0x80005CC0
+0x1e78007c 0x00000000
+0x1e780080 0x00186FD0
+0x1e780084 0x0000C500
+0x1e780088 0x00000000
+0x1e78008c 0x00000000
+0x1e7801e0 0x00001CB8
+0x1e7801e4 0x00000000
+0x1e7801e8 0x00000000
+0x1e7801ec 0x00000000
 
-I mean with all of the data you gathered, can you now determine the rootcauase? does the previous patches has something to do with this?
+#wrynose
+admin@artesyn-shelf:~# for a in 0x1e780000 0x1e780004 0x1e780020 0x1e780024 0x1e780070 0x1e780074 0x1e780078 0x1e78007c 0x1e780080 0x1e780084 0x1e780088 0x1e78008c 0x1e7801e0 0x1e7801e4 0x1e7801e8 0x1e7801ec; do echo -n "$a "; devmem2 $a w | grep -o "0x[0-9A-Fa-f]*$"; done
+0x1e780000 0x0FA4ABAB
+0x1e780004 0x0DA42200
+0x1e780020 0xD4EB4304
+0x1e780024 0x2AAB1000
+0x1e780070 0x3FFFFF00
+0x1e780074 0x00004900
+0x1e780078 0x80005CC0
+0x1e78007c 0x00000020
+0x1e780080 0x00186F90
+0x1e780084 0x0000C500
+0x1e780088 0x00000000
+0x1e78008c 0x00000000
+0x1e7801e0 0x00001CB8
+0x1e7801e4 0x00000000
+0x1e7801e8 0x00000000
+0x1e7801ec 0x00000000
