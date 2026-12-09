@@ -1,8 +1,17 @@
-I dont want this folder thing, because my goal in here is for example
-repos under PMC, I can interchange the position, then for example
-under I/O, I want to move my_repo and drag into OTHERS column, will work
-I mean maybe for the folder thing, we can do the columns like shrinkable or like to minimize like that 
-for cleanliness?
+then maybe in the overall settings,
+Repositories and Links can be remove already?
 
-Also I thing is for exmaple I want to interchange PMC and PSU whole column, I can as well
-is it possible?
+I mean I think it will be better of for example
+Bitbucket Repositories has its own settings, as well as of course the links?
+like for exmaple, add column, etc
+then in each column, there's like rename column(edit) add repo, rename that repo, delete column(ofcourse proper placement of each icon) and there's always verifiaction for delete one? then populate the repo link, recipe name
+then instead of having 3 icons for open link, open in vscode or devtool, or like one icon(actions) then the in location popup, I mean up to you, if you want to all be controlled in single setting(bitbkucket Repositories) for example, or each field has its
+own settings, or better ofcourse, theres overall settings for bitbucketr repo then each columns ofcourse has settings, then we can edit there each repo, the add or remove, etc.
+
+maybe we can remove those already
+then when we click config(under PMC) for exmaple, like in location popup or what(upto you), show which action to be done
+like open link, open in vscode, or devtool
+
+then my default, all columns are shirnked, then no arrow needed(the one at the upper left of each column), just click the columns and it will be collapsed
+
+what do you think? Or do you better idea?
