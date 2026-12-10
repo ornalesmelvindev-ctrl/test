@@ -1,104 +1,43 @@
-scp -v you root@10.152.12.81:/home/root
-Executing: program /usr/bin/ssh host 10.152.12.81, user root, command sftp
-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20, OpenSSL 3.0.13 30 Jan 2024
-debug1: Reading configuration data /home/melvin/.ssh/config
-debug1: Reading configuration data /etc/ssh/ssh_config
-debug1: /etc/ssh/ssh_config line 19: include /etc/ssh/ssh_config.d/*.conf matched no files
-debug1: /etc/ssh/ssh_config line 21: Applying options for *
-debug1: Connecting to 10.152.12.81 [10.152.12.81] port 22.
-debug1: Connection established.
-debug1: identity file /home/melvin/.ssh/id_rsa type 0
-debug1: identity file /home/melvin/.ssh/id_rsa-cert type -1
-debug1: identity file /home/melvin/.ssh/id_ecdsa type -1
-debug1: identity file /home/melvin/.ssh/id_ecdsa-cert type -1
-debug1: identity file /home/melvin/.ssh/id_ecdsa_sk type -1
-debug1: identity file /home/melvin/.ssh/id_ecdsa_sk-cert type -1
-debug1: identity file /home/melvin/.ssh/id_ed25519 type 3
-debug1: identity file /home/melvin/.ssh/id_ed25519-cert type -1
-debug1: identity file /home/melvin/.ssh/id_ed25519_sk type -1
-debug1: identity file /home/melvin/.ssh/id_ed25519_sk-cert type -1
-debug1: identity file /home/melvin/.ssh/id_xmss type -1
-debug1: identity file /home/melvin/.ssh/id_xmss-cert type -1
-debug1: identity file /home/melvin/.ssh/id_dsa type -1
-debug1: identity file /home/melvin/.ssh/id_dsa-cert type -1
-debug1: Local version string SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
-debug1: Remote protocol version 2.0, remote software version OpenSSH_10.3
-debug1: compat_banner: match: OpenSSH_10.3 pat OpenSSH* compat 0x04000000
-debug1: Authenticating to 10.152.12.81:22 as 'root'
-debug1: load_hostkeys: fopen /home/melvin/.ssh/known_hosts2: No such file or directory
-debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory
-debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory
-debug1: SSH2_MSG_KEXINIT sent
-debug1: SSH2_MSG_KEXINIT received
-debug1: kex: algorithm: sntrup761x25519-sha512@openssh.com
-debug1: kex: host key algorithm: ecdsa-sha2-nistp256
-debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
-debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
-debug1: expecting SSH2_MSG_KEX_ECDH_REPLY
-debug1: SSH2_MSG_KEX_ECDH_REPLY received
-debug1: Server host key: ecdsa-sha2-nistp256 SHA256:v4JwzlTPWo8ozE+HWdBJ3ldeo7xKuOjanYCJab4qJ0Q
-debug1: load_hostkeys: fopen /home/melvin/.ssh/known_hosts2: No such file or directory
-debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory
-debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory
-debug1: Host '10.152.12.81' is known and matches the ECDSA host key.
-debug1: Found key in /home/melvin/.ssh/known_hosts:61
-debug1: ssh_packet_send2_wrapped: resetting send seqnr 3
-debug1: rekey out after 134217728 blocks
-debug1: SSH2_MSG_NEWKEYS sent
-debug1: Sending SSH2_MSG_EXT_INFO
-debug1: expecting SSH2_MSG_NEWKEYS
-debug1: ssh_packet_read_poll2: resetting read seqnr 3
-debug1: SSH2_MSG_NEWKEYS received
-debug1: rekey in after 134217728 blocks
-debug1: SSH2_MSG_EXT_INFO received
-debug1: kex_ext_info_client_parse: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256>
-debug1: kex_ext_info_check_ver: publickey-hostbound@openssh.com=<0>
-debug1: kex_ext_info_check_ver: ping@openssh.com=<0>
-debug1: kex_ext_info_client_parse: agent-forward (unrecognised)
-debug1: SSH2_MSG_SERVICE_ACCEPT received
-debug1: SSH2_MSG_EXT_INFO received
-debug1: kex_ext_info_client_parse: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256>
-debug1: Authentications that can continue: publickey,password
-debug1: Next authentication method: publickey
-debug1: Will attempt key: /home/melvin/.ssh/id_rsa RSA SHA256:FzEtUKD+KXtt2LbM/lB//xqd6Aih6Ds+TIq4O6PGJxE
-debug1: Will attempt key: /home/melvin/.ssh/id_ecdsa
-debug1: Will attempt key: /home/melvin/.ssh/id_ecdsa_sk
-debug1: Will attempt key: /home/melvin/.ssh/id_ed25519 ED25519 SHA256:0xk/i4u3qhKKphrtJdCQgtE/0Y0gJyEx/VyCVb8mhBg
-debug1: Will attempt key: /home/melvin/.ssh/id_ed25519_sk
-debug1: Will attempt key: /home/melvin/.ssh/id_xmss
-debug1: Will attempt key: /home/melvin/.ssh/id_dsa
-debug1: Offering public key: /home/melvin/.ssh/id_rsa RSA SHA256:FzEtUKD+KXtt2LbM/lB//xqd6Aih6Ds+TIq4O6PGJxE
-debug1: Authentications that can continue: publickey,password
-debug1: Trying private key: /home/melvin/.ssh/id_ecdsa
-debug1: Trying private key: /home/melvin/.ssh/id_ecdsa_sk
-debug1: Offering public key: /home/melvin/.ssh/id_ed25519 ED25519 SHA256:0xk/i4u3qhKKphrtJdCQgtE/0Y0gJyEx/VyCVb8mhBg
-debug1: Authentications that can continue: publickey,password
-debug1: Trying private key: /home/melvin/.ssh/id_ed25519_sk
-debug1: Trying private key: /home/melvin/.ssh/id_xmss
-debug1: Trying private key: /home/melvin/.ssh/id_dsa
-debug1: Next authentication method: password
-root@10.152.12.81's password:
-Authenticated to 10.152.12.81 ([10.152.12.81]:22) using "password".
-debug1: channel 0: new session [client-session] (inactive timeout: 0)
-debug1: Requesting no-more-sessions@openssh.com
-debug1: Entering interactive session.
-debug1: pledge: filesystem
-debug1: client_input_global_request: rtype hostkeys-00@openssh.com want_reply 0
-debug1: client_input_hostkeys: searching /home/melvin/.ssh/known_hosts for 10.152.12.81 / (none)
-debug1: client_input_hostkeys: searching /home/melvin/.ssh/known_hosts2 for 10.152.12.81 / (none)
-debug1: client_input_hostkeys: hostkeys file /home/melvin/.ssh/known_hosts2 does not exist
-debug1: client_input_hostkeys: no new or deprecated keys from server
-debug1: Sending environment.
-debug1: channel 0: setting env LANG = "C.UTF-8"
-debug1: Sending subsystem: sftp
-debug1: pledge: fork
-you                                                                                                                       100%    0     0.0KB/s   00:00
-scp: debug1: truncating at 0
-debug1: client_input_channel_req: channel 0 rtype exit-status reply 0
-debug1: channel 0: free: client-session, nchannels 1
-Transferred: sent 4268, received 3696 bytes, in 2.2 seconds
-Bytes per second: sent 1920.3, received 1663.0
-debug1: Exit status 0
-╭─░▒▓    ~/sw_images ························································································· ✔  9s   system   08:15:26 PM  ▓▒░
-╰─ ls you
-you
+next feature
+in the PMC Monitor under actions
+add like software upgrade(just 'Upgrade') then when hover, software upgrade
+
+what will this do is browse, can choose if browse locally, or in the build server/s (default must ofcourse be /home/<user>) for us to save
+memory on browsing like /etc or /tmp
+
+then after selecting the image, for example in the build server, it is in /home/melvin/.cache/yocto-pmc/tftp_dir/artesyn-shelf/artesyn-update-artesyn-shelf-orv3-image-artesyn-shelf-wrynose-migration.tar.gz
+what shall be done next in here is to copy that image into the
+root@<ip>:/staging/update/updatefile.tar.gz
+then ofcourse there must be a progress bar for the copying(scp since rsync is not supported of the PMC)
+after successfully copying, delete first the /staging/update/update.log 
+then execute this
+busctl call ewd.shelf.updatemodule1 /ewd/shelf/updatemodule1/update0 ewd.shelf.updatemodule1.updateInterface UpdateSoftware s updatefile.tar.gz
+that must return "i 0", else mark the prcess as failed
+jsut make sure this command will be on the const or whereever we put the hardcoded
+our basis of when the update is successfull is this file
+/staging/update/update.log 
+sample early logs
+admin@artesyn-shelf:/staging/update# cat update.log
+MD5 Checksum not supplied, main package not verified
+Update Package:
+    Machine: artesyn-shelf
+    Image: artesyn-shelf-orv3-image
+    Date: 20261210
+    Build: wrynose-migration
+Extracting prescript from update package...
+
+because later on, if successful, 
+the bottom part of that file will have
+Cleaning tmp files...
+Cleaning update files...
+Exit code: 0
+Stats: 0 0 0 0 1
+
+must be 0 0 0 0 1 okay? because if like 0 1 0 0 1, of course failed
+upto if you will constantly look for the file and look for the Stats or with sleep(to save memory) upto you which is the best
+
+then if successfull, is "sync" command needed? if so, execute sync on the device then reboot
+
+
+Take note that the hidden files on linux(like the .cache or .config) must be seen in all browse button(maybe put "show hidden files" button for that)
+because by default, we want to hide them
