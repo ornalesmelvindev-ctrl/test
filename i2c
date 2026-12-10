@@ -1,4 +1,9 @@
-admin@artesyn-shelf:~# devmem2 0x1e78a294 32
+admin@artesyn-shelf:~# devmem2 0x1e78a294 w
 /dev/mem opened.
-Memory mapped at address 0x76fb9000.
-Illegal data type '3'.
+Memory mapped at address 0x76f2c000.
+Read at address  0x1E78A294 (0x76f2c294): 0x0A060000
+admin@artesyn-shelf:~# devmem2 0x1e78a594 w
+/dev/mem opened.
+Memory mapped at address 0x76f0b000.
+Read at address  0x1E78A594 (0x76f0b594): 0x0A060000
+admin@artesyn-shelf:~#
