@@ -1,0 +1,78 @@
+wait, I forgot to tell you, these are the files and binaries inside the path(tftp_dir) I chose in the upgrade
+melvin@EWDAPP10:~/.cache/yocto-pmc/tftp_dir/artesyn-shelf$ ls -l
+total 925560
+-rw-r--r-- 1 melvin melvin 328732672 Dis 12 19:43 artesyn-shelf-orv3-image-artesyn-shelf.diskimage
+lrwxrwxrwx 1 melvin melvin        54 Dis 12 19:43 artesyn-shelf-orv3-image-artesyn-shelf.manifest -> artesyn-shelf-orv3-image-artesyn-shelf.rootfs.manifest
+lrwxrwxrwx 1 melvin melvin        59 Dis 12 19:43 artesyn-shelf-orv3-image-artesyn-shelf.qemuboot.conf -> artesyn-shelf-orv3-image-artesyn-shelf.rootfs.qemuboot.conf
+-rw-r--r-- 1 melvin melvin     24298 Dis 12 19:42 artesyn-shelf-orv3-image-artesyn-shelf.rootfs-20261212114024.manifest
+-rw-r--r-- 1 melvin melvin      1325 Dis 12 19:42 artesyn-shelf-orv3-image-artesyn-shelf.rootfs-20261212114024.qemuboot.conf
+-rw-r--r-- 1 melvin melvin  31032119 Dis 12 19:44 artesyn-shelf-orv3-image-artesyn-shelf.rootfs-20261212114024.spdx.json
+-rw-r--r-- 1 melvin melvin 273819512 Dis 12 19:43 artesyn-shelf-orv3-image-artesyn-shelf.rootfs-20261212114024.tar.gz
+-rw-r--r-- 1 melvin melvin    317589 Dis 12 19:42 artesyn-shelf-orv3-image-artesyn-shelf.rootfs-20261212114024.testdata.json
+lrwxrwxrwx 1 melvin melvin        69 Dis 12 19:42 artesyn-shelf-orv3-image-artesyn-shelf.rootfs.manifest -> artesyn-shelf-orv3-image-artesyn-shelf.rootfs-20261212114024.manifest
+lrwxrwxrwx 1 melvin melvin        74 Dis 12 19:42 artesyn-shelf-orv3-image-artesyn-shelf.rootfs.qemuboot.conf -> artesyn-shelf-orv3-image-artesyn-shelf.rootfs-20261212114024.qemuboot.conf
+lrwxrwxrwx 1 melvin melvin        70 Dis 12 19:44 artesyn-shelf-orv3-image-artesyn-shelf.rootfs.spdx.json -> artesyn-shelf-orv3-image-artesyn-shelf.rootfs-20261212114024.spdx.json
+lrwxrwxrwx 1 melvin melvin        67 Dis 12 19:43 artesyn-shelf-orv3-image-artesyn-shelf.rootfs.tar.gz -> artesyn-shelf-orv3-image-artesyn-shelf.rootfs-20261212114024.tar.gz
+lrwxrwxrwx 1 melvin melvin        74 Dis 12 19:42 artesyn-shelf-orv3-image-artesyn-shelf.rootfs.testdata.json -> artesyn-shelf-orv3-image-artesyn-shelf.rootfs-20261212114024.testdata.json
+lrwxrwxrwx 1 melvin melvin        52 Dis 12 19:43 artesyn-shelf-orv3-image-artesyn-shelf.tar.gz -> artesyn-shelf-orv3-image-artesyn-shelf.rootfs.tar.gz
+lrwxrwxrwx 1 melvin melvin        59 Dis 12 19:43 artesyn-shelf-orv3-image-artesyn-shelf.testdata.json -> artesyn-shelf-orv3-image-artesyn-shelf.rootfs.testdata.json
+-rw-r--r-- 1 melvin melvin 272758329 Dis 12 19:43 artesyn-update-artesyn-shelf-orv3-image-artesyn-shelf-wrynose-migration.tar.gz
+-rwxr--r-- 1 melvin melvin      2591 Dis  4 17:30 artesyn-update-postscript.sh
+-rwxr--r-- 1 melvin melvin      7533 Dis  4 17:30 artesyn-update-prescript.sh
+lrwxrwxrwx 1 melvin melvin        26 Dis  9 17:15 aspeed-ast2600-artesyn--6.18.60+git0+114dcb001b-r0-artesyn-shelf-20261209090934.dtb -> aspeed-ast2600-artesyn.dtb
+lrwxrwxrwx 1 melvin melvin        26 Dis  9 17:15 aspeed-ast2600-artesyn-artesyn-shelf.dtb -> aspeed-ast2600-artesyn.dtb
+-rw-r--r-- 1 melvin melvin     43052 Dis  9 17:15 aspeed-ast2600-artesyn.dtb
+lrwxrwxrwx 1 melvin melvin        61 Dis 12 19:05 ast2600-artesyn-initramfs-artesyn-shelf.cpio.xz.u-boot -> ast2600-artesyn-initramfs-artesyn-shelf.rootfs.cpio.xz.u-boot
+lrwxrwxrwx 1 melvin melvin        55 Dis 12 19:05 ast2600-artesyn-initramfs-artesyn-shelf.manifest -> ast2600-artesyn-initramfs-artesyn-shelf.rootfs.manifest
+lrwxrwxrwx 1 melvin melvin        60 Dis 12 19:05 ast2600-artesyn-initramfs-artesyn-shelf.qemuboot.conf -> ast2600-artesyn-initramfs-artesyn-shelf.rootfs.qemuboot.conf
+-rw-r--r-- 1 melvin melvin  10111324 Dis 12 19:05 ast2600-artesyn-initramfs-artesyn-shelf.rootfs-20261212110353.cpio.xz.u-boot
+-rw-r--r-- 1 melvin melvin      7508 Dis 12 19:04 ast2600-artesyn-initramfs-artesyn-shelf.rootfs-20261212110353.manifest
+-rw-r--r-- 1 melvin melvin      1329 Dis 12 19:04 ast2600-artesyn-initramfs-artesyn-shelf.rootfs-20261212110353.qemuboot.conf
+-rw-r--r-- 1 melvin melvin    309336 Dis 12 19:04 ast2600-artesyn-initramfs-artesyn-shelf.rootfs-20261212110353.testdata.json
+lrwxrwxrwx 1 melvin melvin        76 Dis 12 19:05 ast2600-artesyn-initramfs-artesyn-shelf.rootfs.cpio.xz.u-boot -> ast2600-artesyn-initramfs-artesyn-shelf.rootfs-20261212110353.cpio.xz.u-boot
+lrwxrwxrwx 1 melvin melvin        70 Dis 12 19:04 ast2600-artesyn-initramfs-artesyn-shelf.rootfs.manifest -> ast2600-artesyn-initramfs-artesyn-shelf.rootfs-20261212110353.manifest
+lrwxrwxrwx 1 melvin melvin        75 Dis 12 19:04 ast2600-artesyn-initramfs-artesyn-shelf.rootfs.qemuboot.conf -> ast2600-artesyn-initramfs-artesyn-shelf.rootfs-20261212110353.qemuboot.conf
+lrwxrwxrwx 1 melvin melvin        75 Dis 12 19:04 ast2600-artesyn-initramfs-artesyn-shelf.rootfs.testdata.json -> ast2600-artesyn-initramfs-artesyn-shelf.rootfs-20261212110353.testdata.json
+lrwxrwxrwx 1 melvin melvin        60 Dis 12 19:05 ast2600-artesyn-initramfs-artesyn-shelf.testdata.json -> ast2600-artesyn-initramfs-artesyn-shelf.rootfs.testdata.json
+-rw-r--r-- 1 melvin melvin   8624032 Dis  9 17:15 fitImage
+-rw-r--r-- 1 melvin melvin      1594 Dis  9 17:15 fit-image.its
+lrwxrwxrwx 1 melvin melvin        13 Dis  9 17:15 fitImage-its--6.18.60-114dcb001b7e-00249-g61709c5f9e54-dirty-r0-artesyn-shelf-20261209090934.its -> fit-image.its
+lrwxrwxrwx 1 melvin melvin        13 Dis  9 17:15 fitImage-its-artesyn-shelf -> fit-image.its
+-rwxr-xr-x 1 melvin melvin   8579664 Dis  9 17:15 linux.bin
+-rw-r--r-- 1 melvin melvin         4 Dis  9 17:15 linux_comp
+-rw-r--r-- 1 melvin melvin       394 Dis 12 20:10 manifest
+-rw-r--r-- 1 melvin melvin   1027187 Dis  9 17:15 modules--6.18.60+git0+114dcb001b-r0-artesyn-shelf-20261209090934.tgz
+lrwxrwxrwx 1 melvin melvin        68 Dis  9 17:15 modules-artesyn-shelf.tgz -> modules--6.18.60+git0+114dcb001b-r0-artesyn-shelf-20261209090934.tgz
+lrwxrwxrwx 1 melvin melvin        44 Dis  2 18:46 u-boot-all-artesyn-shelf.bin -> u-boot-all-artesyn-shelf-v2019.04+git-r0.bin
+-rw-r--r-- 1 melvin melvin    983040 Dis  2 18:46 u-boot-all-artesyn-shelf-v2019.04+git-r0.bin
+lrwxrwxrwx 1 melvin melvin        44 Dis  2 18:46 u-boot-all.bin -> u-boot-all-artesyn-shelf-v2019.04+git-r0.bin
+lrwxrwxrwx 1 melvin melvin        52 Dis  2 18:46 u-boot-all-factory-artesyn-shelf.bin -> u-boot-all-factory-artesyn-shelf-v2019.04+git-r0.bin
+-rw-r--r-- 1 melvin melvin    983040 Dis  2 18:46 u-boot-all-factory-artesyn-shelf-v2019.04+git-r0.bin
+lrwxrwxrwx 1 melvin melvin        52 Dis  2 18:46 u-boot-all-factory.bin -> u-boot-all-factory-artesyn-shelf-v2019.04+git-r0.bin
+lrwxrwxrwx 1 melvin melvin        40 Dis  2 18:46 u-boot-artesyn-shelf.bin -> u-boot-artesyn-shelf-v2019.04+git-r0.bin
+-rw-r--r-- 1 melvin melvin    653249 Dis  2 18:46 u-boot-artesyn-shelf-v2019.04+git-r0.bin
+lrwxrwxrwx 1 melvin melvin        40 Dis  2 18:46 u-boot.bin -> u-boot-artesyn-shelf-v2019.04+git-r0.bin
+lrwxrwxrwx 1 melvin melvin        44 Dis  2 18:46 u-boot-env-artesyn-shelf.txt -> u-boot-env-artesyn-shelf-v2019.04+git-r0.txt
+-rw-r--r-- 1 melvin melvin     65536 Dis  2 18:46 u-boot-env-artesyn-shelf-v2019.04+git-r0.txt
+lrwxrwxrwx 1 melvin melvin        52 Dis  2 18:46 u-boot-env-factory-artesyn-shelf.txt -> u-boot-env-factory-artesyn-shelf-v2019.04+git-r0.txt
+-rw-r--r-- 1 melvin melvin       574 Dis  2 18:46 u-boot-env-factory-artesyn-shelf-v2019.04+git-r0.txt
+lrwxrwxrwx 1 melvin melvin        52 Dis  2 18:46 u-boot-env-factory.txt -> u-boot-env-factory-artesyn-shelf-v2019.04+git-r0.txt
+-rw-r--r-- 1 melvin melvin      1696 Dis  2 18:46 u-boot-env.txt
+-rwxr-xr-x 1 melvin melvin       493 Dis  2 18:46 uboot-factorysetup.scr
+lrwxrwxrwx 1 melvin melvin        45 Dis  2 18:46 u-boot-full-artesyn-shelf.bin -> u-boot-full-artesyn-shelf-v2019.04+git-r0.bin
+-rw-r--r-- 1 melvin melvin    917504 Dis  2 18:46 u-boot-full-artesyn-shelf-v2019.04+git-r0.bin
+lrwxrwxrwx 1 melvin melvin        45 Dis  2 18:46 u-boot-full.bin -> u-boot-full-artesyn-shelf-v2019.04+git-r0.bin
+lrwxrwxrwx 1 melvin melvin        44 Dis  2 18:46 u-boot-spl.bin -> u-boot-spl.bin-artesyn-shelf-v2019.04+git-r0
+lrwxrwxrwx 1 melvin melvin        44 Dis  2 18:46 u-boot-spl.bin-artesyn-shelf -> u-boot-spl.bin-artesyn-shelf-v2019.04+git-r0
+-rw-r--r-- 1 melvin melvin     57835 Dis  2 18:46 u-boot-spl.bin-artesyn-shelf-v2019.04+git-r0
+lrwxrwxrwx 1 melvin melvin        67 Dis  9 17:15 zImage -> zImage--6.18.60+git0+114dcb001b-r0-artesyn-shelf-20261209090934.bin
+-rw-r--r-- 1 melvin melvin   8579664 Dis  9 17:15 zImage--6.18.60+git0+114dcb001b-r0-artesyn-shelf-20261209090934.bin
+lrwxrwxrwx 1 melvin melvin        67 Dis  9 17:15 zImage-artesyn-shelf.bin -> zImage--6.18.60+git0+114dcb001b-r0-artesyn-shelf-20261209090934.bin
+
+and the actual image that is being used is this
+-rw-r--r-- 1 melvin melvin 272758329 Dis 12 19:43 artesyn-update-artesyn-shelf-orv3-image-artesyn-shelf-wrynose-migration.tar.gz
+
+always that file, sometimes different file name but always that file
+file artesyn-update-artesyn-shelf-orv3-image-artesyn-shelf-wrynose-migration.tar.gz
+artesyn-update-artesyn-shelf-orv3-image-artesyn-shelf-wrynose-migration.tar.gz: gzip compressed data, from Unix, original size modulo 2^32 274759680 gzip compressed data, unknown method, extra field, from FAT filesystem (MS-DOS, OS/2, NT), original size modulo 2^32 274759680
+do you need more info for you to pinpoint which image is the one?
