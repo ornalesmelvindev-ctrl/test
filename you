@@ -1,0 +1,49 @@
+ MELVIN.ORNALES    SYSAPPS Dashboard   22.22.2   0ms⠀   npm install
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+added 341 packages, and audited 342 packages in 38s
+
+49 packages are looking for funding
+  run `npm fund` for details
+
+18 vulnerabilities (12 moderate, 5 high, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+ MELVIN.ORNALES    SYSAPPS Dashboard   22.22.2   39.252s⠀   npm run build                              pwsh   42  08:50:24 
+
+> sysapps-dashboard@1.4.16 build
+> electron-builder
+
+  • electron-builder  version=26.15.3 os=10.0.22621
+  • loaded configuration  file=package.json ("build" field)
+  • writing effective config  file=dist\builder-effective-config.yaml
+  • executing @electron/rebuild  electronVersion=37.10.3 arch=x64 buildFromSource=false workspaceRoot=C:\Users\melvin.ornales\Downloads\SYSAPPS_Dashboard_updated_v27\SYSAPPS Dashboard projectDir=./ appDir=./
+  • installing native dependencies  arch=x64
+  • preparing       moduleName=node-pty arch=x64
+  ⨯ Attempting to build a module with a space in the path
+
+  ⨯ See https://github.com/nodejs/node-gyp/issues/65#issuecomment-368820565 for reasons why this may not work
+
+  ⨯
+Error: unable to get local issuer certificate
+    at TLSSocket.onConnectSecure (node:internal/tls/wrap:1701:34)
+    at TLSSocket.emit (node:events:519:28)
+    at TLSSocket._finishInit (node:internal/tls/wrap:1099:8)
+    at ssl.onhandshakedone (node:internal/tls/wrap:885:12) {
+  code: 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY'
+}
+
+
+  ⨯ node-gyp failed to rebuild 'C:\Users\melvin.ornales\Downloads\SYSAPPS_Dashboard_updated_v27\SYSAPPS Dashboard\node_modules\node-pty'  failedTask=build stackTrace=Error: node-gyp failed to rebuild 'C:\Users\melvin.ornales\Downloads\SYSAPPS_Dashboard_updated_v27\SYSAPPS Dashboard\node_modules\node-pty'
+    at ChildProcess.<anonymous> (file:///C:/Users/melvin.ornales/Downloads/SYSAPPS_Dashboard_updated_v27/SYSAPPS%20Dashboard/node_modules/@electron/rebuild/lib/module-type/node-gyp/node-gyp.js:120:24)
+    at ChildProcess.emit (node:events:519:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:293:12)
