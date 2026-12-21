@@ -1,0 +1,79 @@
+### Issue: EEPROM Driver Not Binding After Yocto Migration (Dunfell to Wrynose)
+
+**Platform:** Artesyn Shelf ORv3 PMC, ASPEED AST2600  
+**Migration:** Yocto Dunfell → Wrynose (6.0.4)  
+**Affected device:** I²C bus 15, address 0x50 (`15-0050`)
+
+**Problem:** The EEPROM sysfs interface exists in Dunfell but is missing in Wrynose.
+
+| Check | Dunfell | Wrynose |
+|---|---|---|
+| I²C device `15-0050` | Exists | Exists |
+| EEPROM `/eeprom` | Exists | Missing |
+| EEPROM size | 16,384 bytes | Unavailable |
+| Device name | `24c128` | `24c128` |
+| Compatible | `atmel,24c128` | `atmel,24c128` |
+| Modalias | `of:NeepromT(null)Catmel,24c128` | Same |
+| `CONFIG_EEPROM_AT24` | `m` | `m` |
+| `modprobe at24` | Successful | Successful |
+| Driver binding | `at24` | Not bound |
+| `waiting_for_supplier` | Not shown | `0` |
+| EEPROM probe message | Present | Absent |
+
+**Dunfell kernel log:**
+
+```text
+at24 10-0052: 8192 byte 24c64 EEPROM, writable, 16 bytes/write
+at24 15-0050: 16384 byte 24c128 EEPROM, writable, 16 bytes/write
+```
+
+**Wrynose kernel log:**
+
+```text
+at24 10-0052: 8192 byte 24c64 EEPROM, writable, 16 bytes/write
+```
+
+No successful `at24 15-0050` probe message appears.
+
+**Manual binding attempted on Wrynose:**
+
+```bash
+modprobe at24
+echo 15-0050 > /sys/bus/i2c/drivers/at24/bind
+```
+
+Result:
+
+```text
+-sh: echo: write error: No such device
+```
+
+**Device-tree paths:**
+
+Dunfell:
+```text
+/ahb/apb/bus@1e78a000/i2c-bus@800/eeprom@50
+```
+
+Wrynose:
+```text
+/ahb/apb/bus@1e78a000/i2c@800/eeprom@50
+```
+
+Both declare `atmel,24c128`.
+
+### Current Findings
+
+1. The EEPROM I²C device is enumerated in both kernels.
+2. The `at24` driver is available and successfully handles another EEPROM (`10-0052`) in Wrynose.
+3. The affected device (`15-0050`) remains unbound.
+4. Manual driver binding returns `ENODEV`.
+5. The exact reason for the binding failure remains unidentified.
+
+### Investigation Needed
+
+Determine why the newer Wrynose kernel refuses to bind `at24` to `15-0050`, despite identical device identifiers and a working driver.
+
+Compare the full EEPROM device-tree properties, kernel `at24` probe behavior, and I²C controller configuration between Dunfell and Wrynose.
+
+**Expected result:** Restore `/sys/bus/i2c/devices/15-0050/eeprom` with its original 16,384-byte capacity.
