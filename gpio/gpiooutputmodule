@@ -1,0 +1,227 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d864487..ba1c828 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 2.8)
++cmake_minimum_required(VERSION 3.5)
+ 
+ project(gpiomodule)
+ 
+diff --git a/gpio-module.c b/gpio-module.c
+index c2f11a8..3a8cb29 100644
+--- a/gpio-module.c
++++ b/gpio-module.c
+@@ -4,6 +4,7 @@
+ #include <gpiod.h>
+ #include <signal.h>
+ #include <string.h>
++#include <stdbool.h>
+ #include <json-c/json.h>
+ 
+ 
+@@ -24,12 +25,13 @@
+ 
+ 
+ typedef struct {
+-        struct gpiod_line *gpioline;
++        struct gpiod_chip *gpiochip;
++        struct gpiod_line_request *gpioline;
++        unsigned int gpio_offset;
+         uint8_t desired_state;
+         char gpio_object_name[32];
+-        /*if gpioline sucessfully handled by this module*/
+         bool is_initialized;
+-}gpio_object_properties_t;
++} gpio_object_properties_t;
+ 
+ sd_event *createEventLoop() 
+ {
+@@ -110,13 +112,12 @@ static int method_setGpio(sd_bus_message *m, void *userdata, sd_bus_error *ret_e
+ 
+         gpio_object_properties_t * gpio_data =  (gpio_object_properties_t *) userdata;
+         gpio_data->desired_state = 1;
+-        ret = gpiod_line_set_value(gpio_data->gpioline, 1);
++        ret = gpiod_line_request_set_value(gpio_data->gpioline, gpio_data->gpio_offset, GPIOD_LINE_VALUE_ACTIVE);
+ 
+  
+         return sd_bus_reply_method_return(m, "i", 0);
+ 
+         error2:
+-        gpiod_line_release(gpio_data->gpioline);
+         error1:
+ 
+         sd_bus_error_set_const(ret_error, "ewd.shelf.setGpioError", "Error in handling method");
+@@ -131,13 +132,12 @@ static int method_clearGpio(sd_bus_message *m, void *userdata, sd_bus_error *ret
+ 
+         gpio_object_properties_t * gpio_data =  (gpio_object_properties_t *) userdata;
+         gpio_data->desired_state = 0;
+-        ret = gpiod_line_set_value(gpio_data->gpioline, 0);
++        ret = gpiod_line_request_set_value(gpio_data->gpioline, gpio_data->gpio_offset, GPIOD_LINE_VALUE_INACTIVE);
+ 
+  
+         return sd_bus_reply_method_return(m, "i", 0);
+ 
+         error2:
+-        gpiod_line_release(gpio_data->gpioline);
+         error1:
+         sd_bus_error_set_const(ret_error, "ewd.shelf.clearGpioError", "Error in handling method");
+         return -EINVAL;
+@@ -151,7 +151,7 @@ static int method_readGpio(sd_bus_message *m, void *userdata, sd_bus_error *ret_
+ 
+         gpio_object_properties_t * gpio_data =  (gpio_object_properties_t *) userdata;
+         
+-        ret = gpiod_line_get_value(gpio_data->gpioline);
++        ret = gpiod_line_request_get_value(gpio_data->gpioline, gpio_data->gpio_offset);
+ 
+  
+         if(ret >= 0)
+@@ -195,7 +195,7 @@ int main(int argc, char *argv[]) {
+         json_object *root, *gpio_chip_object, *temp;
+ 
+ 
+-        DEBUG_PRINT("GPIOD Version: %s\n", gpiod_version_string());
++        DEBUG_PRINT("GPIOD Version: %s\n", gpiod_api_version());
+         DEBUG_PRINT("Json-c Version: %s\n", json_c_version());
+         DEBUG_PRINT("Json-c Version Number: %d\n", json_c_version_num());
+ 
+@@ -208,7 +208,7 @@ int main(int argc, char *argv[]) {
+         }
+         root_length =  json_object_array_length(root);
+         DEBUG_PRINT("root_length: %d\n", root_length);
+-        gpio_chip_list = malloc(root_length * sizeof(struct gpiod_chip*));
++        gpio_chip_list = calloc(root_length, sizeof(struct gpiod_chip*));
+ 
+         for(int i=0 ; i < root_length ; i++)
+         {
+@@ -218,7 +218,7 @@ int main(int argc, char *argv[]) {
+                 total_number_of_lines += gpio_chip_info_length;
+         }
+         DEBUG_PRINT("total_number_of_lines: %d\n", total_number_of_lines);
+-        gpio_objects_properties_list = malloc(total_number_of_lines * sizeof(gpio_object_properties_t));
++        gpio_objects_properties_list = calloc(total_number_of_lines, sizeof(gpio_object_properties_t));
+ 
+         for(int i=0 ; i < root_length ; i++)
+         {
+@@ -227,51 +227,96 @@ int main(int argc, char *argv[]) {
+                 DEBUG_PRINT("\tchip: %s\n", json_object_get_string(chip_path));
+ 
+                 gpio_chip_list[i] = gpiod_chip_open(json_object_get_string(chip_path));
+-                if (gpio_chip_list[i] == NULL)
++                if (!gpio_chip_list[i])
+                 {
+                         DEBUG_PRINT("error opening gpiochip\n");
++                        continue;
+                 }
+                 json_object *chip_info = json_object_object_get(gpio_chip_object, "chipInfo");
+                 gpio_chip_info_length =  json_object_array_length(chip_info);
+                 DEBUG_PRINT("gpio_chip_info_length: %d\n", gpio_chip_info_length);
+ 
+-                for( int j=0 ; j < gpio_chip_info_length ; j++)
++                for (int j = 0; j < gpio_chip_info_length; j++)
+                 {
++                        struct gpiod_line_info *info;
++                        struct gpiod_line_settings *settings;
++                        struct gpiod_line_config *line_cfg;
++                        struct gpiod_request_config *req_cfg;
++                        unsigned int offset;
++                        int initial_state;
++
+                         temp = json_object_array_get_idx(chip_info, j);
++
+                         json_object *gpio_name = json_object_object_get(temp, "Name");
+                         json_object *gpio_num = json_object_object_get(temp, "GpioNum");
+                         json_object *gpio_initial_state = json_object_object_get(temp, "InitialState");
+-                        DEBUG_PRINT("\tnumber %s: %d, Initial_state: %d\n",  json_object_get_string(gpio_name), json_object_get_int(gpio_num), json_object_get_int(gpio_initial_state));
+ 
+-                        gpio_objects_properties_list[j].gpioline = gpiod_chip_get_line(gpio_chip_list[i], json_object_get_int(gpio_num));
+-                        if (gpio_objects_properties_list[j].gpioline == NULL)
++                        offset = json_object_get_int(gpio_num);
++                        initial_state = json_object_get_int(gpio_initial_state);
++
++                        DEBUG_PRINT("\tnumber %s: %d, Initial_state: %d\n",
++                                json_object_get_string(gpio_name),
++                                offset,
++                                initial_state);
++
++                        if (initial_state != 0 && initial_state != 1)
+                         {
+-                                DEBUG_PRINT("could not get line %d\n", j);
++                                DEBUG_PRINT("Invalid Initial Value\n");
++                                return -1;
+                         }
+-                        if(gpiod_line_is_used(gpio_objects_properties_list[j].gpioline))
++
++                        gpio_objects_properties_list[j].gpiochip = gpio_chip_list[i];
++                        gpio_objects_properties_list[j].gpio_offset = offset;
++                        gpio_objects_properties_list[j].desired_state = initial_state;
++
++                        info = gpiod_chip_get_line_info(gpio_chip_list[i], offset);
++                        if (!info)
++                        {
++                                DEBUG_PRINT("could not get line info %d\n", offset);
++                                continue;
++                        }
++
++                        if (gpiod_line_info_is_used(info))
+                         {
+                                 DEBUG_PRINT("gpio %s in use\n", json_object_get_string(gpio_name));
++
++                                gpiod_line_info_free(info);
++                                continue;
+                         }
+-                        else
++
++                        gpiod_line_info_free(info);
++
++                        settings = gpiod_line_settings_new();
++                        line_cfg = gpiod_line_config_new();
++                        req_cfg = gpiod_request_config_new();
++
++                        if (!settings || !line_cfg || !req_cfg)
++                        {
++                                DEBUG_PRINT("failed creating gpiod structures\n");
++                                continue;
++                        }
++
++                        gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_OUTPUT);
++                        gpiod_line_settings_set_output_value(settings, initial_state ? GPIOD_LINE_VALUE_ACTIVE : GPIOD_LINE_VALUE_INACTIVE);
++                        gpiod_line_config_add_line_settings(line_cfg, &offset, 1, settings);
++                        gpiod_request_config_set_consumer(req_cfg, "gpio");
++
++                        gpio_objects_properties_list[j].gpioline = gpiod_chip_request_lines(gpio_chip_list[i], req_cfg, line_cfg);
++
++                        gpiod_request_config_free(req_cfg);
++                        gpiod_line_config_free(line_cfg);
++                        gpiod_line_settings_free(settings);
++
++                        if (!gpio_objects_properties_list[j].gpioline)
+                         {
+-                                //TODO: add in config
+-                                if(json_object_get_int(gpio_initial_state) != 0 && json_object_get_int(gpio_initial_state) != 1)
+-                                {
+-                                        DEBUG_PRINT("Invalid Initial Value\n");
+-                                        return -1;
+-                                }
+-                                gpio_objects_properties_list[j].desired_state = json_object_get_int(gpio_initial_state);
+-                                r = gpiod_line_request_output(gpio_objects_properties_list[j].gpioline, "gpio", json_object_get_int(gpio_initial_state));
+-                                if (r != 0)
+-                                {
+-
+-                                }
+-                                else
+-                                {
+-                                        gpio_objects_properties_list[j].is_initialized = true;
+-                                }
+-                                strcpy(gpio_objects_properties_list[j].gpio_object_name,json_object_get_string(gpio_name));
++                                DEBUG_PRINT("Error in requesting gpio: %s\n", strerror(errno));
++                                continue;
+                         }
++
++                        gpio_objects_properties_list[j].is_initialized = true;
++
++                        strcpy(gpio_objects_properties_list[j].gpio_object_name,
++                        json_object_get_string(gpio_name));
+                 }
+         }
+ 

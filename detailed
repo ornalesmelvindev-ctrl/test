@@ -1,0 +1,11 @@
+
+1. Root Cause Summary: Why Modbus Failed at Boot & Runtime
+
+
+Issue	Symptom / Log	Root Cause
+1. Unconditional close(fd) in initUart()	Zero Modbus info/responses in both RS-232 and RS-485 modes	initUart() called close(fd); unconditionally right before return r;, returning a closed file descriptor (EBADF) even when UART setup succeeded.
+2. GPIO Line 101 Ownership Conflict (EBUSY)	error setting RTS pin (chip='/dev/gpiochip0', offset=101): Device or resource busy	&uart1 in the Device Tree has rts-gpios = <&gpio0 ASPEED_GPIO(M, 5) GPIO_ACTIVE_HIGH>; (M*8 + 5 = 101). The Linux 8250 serial driver claims line 101 at boot as consumer="rts", blocking userspace libgpiod from claiming the same line.
+3. Cold-Boot Race Condition on /dev/gpiochip0	error opening gpio chip at boot (08:05:36), disappearing on manual restart	At boot, modbus-service ran before udev / config initialization completed. Once the system finished booting, restarting hit issue #2 (EBUSY) instead.
+4. setRtsHigh() / setRtsLow() Defaulting to -1	Silent failure on every TX/RX packet when modbusRtuGpioLine == NULL	Both functions initialized int r = -1; and only set r = 0 if modbusRtuGpioLine != NULL, causing setRts() to return -1 whenever userspace GPIO RTS was disabled.
+5. Wrong UART Mode (UART_MODE_DEFAULT)	RTS stuck high in /proc/tty/driver/serial, blocking RS-485 RX	MODBUS_MODE was set to UART_MODE_DEFAULT (1, standard RS-232) instead of UART_MODE_RS485_HALF_DUPLEX (2), so TIOCSRS485 was never invoked to activate kernel RS-485 RTS toggling.
+6. Repeated initModbus() Calls & Leaked FDs	error setting RTS pin printed 17 times in 1 second	initModbus() was called in a multi-device/retry loop without checking if initialization already ran, and failed attempts leaked gpioChip file descriptors before gpiod_chip_close() was added.

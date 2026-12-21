@@ -1,0 +1,136 @@
+diff --git a/include/modbus-master.h b/include/modbus-master.h
+index 1419834..06b22a0 100644
+--- a/include/modbus-master.h
++++ b/include/modbus-master.h
+@@ -67,6 +67,7 @@
+     int initModbus(modbus_rtu_cfg_st *s_modbus_cfg);
+     int deinitModbus(void);
+     
++    int readFileRecord(modbus_frame_st *s_request, modbus_frame_st *s_response);
+     int readHoldingRegisters(modbus_frame_st *s_request, modbus_frame_st *s_response);
+     int writeSingleRegister(modbus_frame_st *s_request, modbus_frame_st *s_response);
+     
+diff --git a/include/modbus-service.h b/include/modbus-service.h
+index 32262fe..72d1bf6 100644
+--- a/include/modbus-service.h
++++ b/include/modbus-service.h
+@@ -34,7 +34,7 @@ typedef enum
+ #define DBUS_INTERFACE                  ("aei.osal.modbusmanager1.actions")
+ #define DBUS_OBJECT_PATH                ("/aei/osal/modbusmanager1")
+ 
+-modbus_service_error_et process_modbus_request(char *p_payload, void *userdata, char **p_response);
++modbus_service_error_et process_modbus_request(char *p_payload, void *userdata, char *p_response);
+ 
+ 
+ #endif // __MODBUS_SERVICE_H__
+\ No newline at end of file
+diff --git a/modbus-service.c b/modbus-service.c
+index 289357d..6951efd 100644
+--- a/modbus-service.c
++++ b/modbus-service.c
+@@ -33,7 +33,7 @@ static modbus_rtu_st s_modbus_rtu   = { 0 };
+ 
+ /* private declartions */
+ 
+-modbus_service_error_et process_modbus_request(char *p_payload, void *userdata, char **p_response)
++modbus_service_error_et process_modbus_request(char *p_payload, void *userdata, char *p_response)
+ {
+     modbus_service_error_et r   = MODBUS_SERVICE_ERROR_TIMEOUT;    
+     uint8_t u8_databytes[512]   = { 0 };
+diff --git a/src/modbus-master.c b/src/modbus-master.c
+index 95c961e..04d91b8 100644
+--- a/src/modbus-master.c
++++ b/src/modbus-master.c
+@@ -31,8 +31,9 @@
+ * private variables 
+ */
+ static int modbus_fd                    = -1;
+-static struct gpiod_line *modbusRtuGpioLine;
++static struct gpiod_line_request *modbusRtuGpioLine;
+ static struct gpiod_chip *gpioChip;
++static unsigned int modbusRtuGpioOffset;
+ 
+ static uart_channel_et e_uart_channel   = 0; 
+ static bool b_is_debug_mode             = false;
+@@ -61,11 +62,41 @@ int initModbus(modbus_rtu_cfg_st *s_modbus_cfg)
+     /* Setup RTS pin */
+     if (NULL != *s_modbus_cfg->s_rts_cfg.s_devchip)
+     {
+-        gpioChip            = gpiod_chip_open(s_modbus_cfg->s_rts_cfg.s_devchip);
+-        modbusRtuGpioLine   = gpiod_chip_get_line(gpioChip, s_modbus_cfg->s_rts_cfg.u8_pin_number);
+-        if(0 != gpiod_line_request_output(modbusRtuGpioLine, "gpio", 1))
++        gpioChip = gpiod_chip_open(s_modbus_cfg->s_rts_cfg.s_devchip);
++
++        if (!gpioChip)
++        {
++                printf("error opening gpio chip\n");
++                return -1;
++        }
++
++        modbusRtuGpioOffset = s_modbus_cfg->s_rts_cfg.u8_pin_number;
++
++        struct gpiod_line_settings *settings = gpiod_line_settings_new();
++        struct gpiod_line_config *line_cfg = gpiod_line_config_new();
++        struct gpiod_request_config *req_cfg = gpiod_request_config_new();
++
++        if (!settings || !line_cfg || !req_cfg)
++        {
++                printf("error creating gpiod structures\n");
++                return -1;
++        }
++
++        gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_OUTPUT);
++        gpiod_line_settings_set_output_value(settings, GPIOD_LINE_VALUE_ACTIVE);
++        gpiod_line_config_add_line_settings(line_cfg, &modbusRtuGpioOffset, 1, settings);
++        gpiod_request_config_set_consumer(req_cfg, "gpio");
++
++        modbusRtuGpioLine = gpiod_chip_request_lines(gpioChip, req_cfg, line_cfg);
++
++        gpiod_request_config_free(req_cfg);
++        gpiod_line_config_free(line_cfg);
++        gpiod_line_settings_free(settings);
++
++        if (!modbusRtuGpioLine)
+         {
+-            printf("error setting RTS pin\n");
++                printf("error setting RTS pin\n");
++                return -1;
+         }
+ 
+         //TODO: RTS active state
+@@ -101,7 +132,7 @@ int deinitModbus(void)
+ {
+     if (NULL != gpioChip)
+     {
+-        (void)gpiod_line_release(modbusRtuGpioLine);
++        gpiod_line_request_release(modbusRtuGpioLine);
+         (void)gpiod_chip_close(gpioChip);
+     }
+ 
+@@ -343,6 +374,8 @@ static int setRts(int isHigh)
+     {
+         r = setRtsLow();
+     }
++
++    return r;
+ }
+ 
+ static int setRtsHigh(void)
+@@ -351,7 +384,7 @@ static int setRtsHigh(void)
+ 
+     if (NULL != modbusRtuGpioLine)
+     {
+-        r = gpiod_line_set_value(modbusRtuGpioLine, 1);
++        r = gpiod_line_request_set_value(modbusRtuGpioLine, modbusRtuGpioOffset, GPIOD_LINE_VALUE_ACTIVE);
+     }    
+ 
+     return r;
+@@ -363,7 +396,7 @@ static int setRtsLow(void)
+     
+     if (NULL != modbusRtuGpioLine)
+     {
+-        r = gpiod_line_set_value(modbusRtuGpioLine, 0);
++        r = gpiod_line_request_set_value(modbusRtuGpioLine, modbusRtuGpioOffset, GPIOD_LINE_VALUE_INACTIVE);
+     }    
+ 
+     return r;

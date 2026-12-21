@@ -1,0 +1,181 @@
+diff --git a/src/modbus-master.c b/src/modbus-master.c
+index d5ab6d2..f8bce04 100644
+--- a/src/modbus-master.c
++++ b/src/modbus-master.c
+@@ -36,8 +36,8 @@
+ * private variables 
+ */
+ static int modbus_fd                        = -1;
+-static struct gpiod_line *modbusRtuGpioLine = { 0 };
+-static struct gpiod_chip *gpioChip          = { 0 };
++static struct gpiod_line_request *modbusRtuGpioLine = NULL;
++static unsigned int modbusRtsOffset = 0;
+ 
+ static uart_channel_et e_uart_channel       = 0; 
+ static bool b_is_debug_mode                 = false;
+@@ -60,7 +60,7 @@ static int setRtsLow(void);
+ 
+ 
+ /* initialization */
+-
++#ifdef USE_DUNFELL
+ int initModbus(modbus_rtu_cfg_st *s_modbus_cfg)
+ {
+     /* Setup RTS pin */
+@@ -77,7 +77,102 @@ int initModbus(modbus_rtu_cfg_st *s_modbus_cfg)
+ 
+         //TODO: RTS active state
+     }
++#else
++int initModbus(modbus_rtu_cfg_st *s_modbus_cfg)
++{
++    if ('\0' != s_modbus_cfg->s_rts_cfg.s_devchip[0])
++    {
++        struct gpiod_chip *chip;
++        struct gpiod_line_settings *settings;
++        struct gpiod_line_config *line_cfg;
++        struct gpiod_request_config *req_cfg;
++
++        modbusRtsOffset =
++            s_modbus_cfg->s_rts_cfg.u8_pin_number;
++
++        chip = gpiod_chip_open(
++            s_modbus_cfg->s_rts_cfg.s_devchip);
++
++        if (!chip)
++        {
++            printf("failed to open gpio chip\n");
++            return -1;
++        }
++
++        settings = gpiod_line_settings_new();
++        line_cfg = gpiod_line_config_new();
++        req_cfg  = gpiod_request_config_new();
++
++        if (!settings || !line_cfg || !req_cfg)
++        {
++            printf("failed creating gpiod structures\n");
++
++            if (req_cfg)
++                gpiod_request_config_free(req_cfg);
++
++            if (line_cfg)
++                gpiod_line_config_free(line_cfg);
++
++            if (settings)
++                gpiod_line_settings_free(settings);
++
++            gpiod_chip_close(chip);
++
++            return -1;
++        }
+ 
++        gpiod_line_settings_set_direction(
++            settings,
++            GPIOD_LINE_DIRECTION_OUTPUT);
++
++        /*
++         * Original code requested output value = 1
++         */
++        gpiod_line_settings_set_output_value(
++            settings,
++            GPIOD_LINE_VALUE_ACTIVE);
++
++        if (gpiod_line_config_add_line_settings(
++                line_cfg,
++                &modbusRtsOffset,
++                1,
++                settings))
++        {
++            printf("failed configuring gpio line\n");
++
++            gpiod_request_config_free(req_cfg);
++            gpiod_line_config_free(line_cfg);
++            gpiod_line_settings_free(settings);
++            gpiod_chip_close(chip);
++
++            return -1;
++        }
++
++        gpiod_request_config_set_consumer(
++            req_cfg,
++            "gpio");
++
++        modbusRtuGpioLine =
++            gpiod_chip_request_lines(
++                chip,
++                req_cfg,
++                line_cfg);
++
++        gpiod_request_config_free(req_cfg);
++        gpiod_line_config_free(line_cfg);
++        gpiod_line_settings_free(settings);
++
++        gpiod_chip_close(chip);
++
++        if (!modbusRtuGpioLine)
++        {
++            printf("error setting RTS pin\n");
++            return -1;
++        }
++
++        /* TODO RTS active state */
++    }
++#endif
+     //TODO: rename to initSerial
+     if ( (modbus_fd = initUart(s_modbus_cfg->u8_channel,
+                                s_modbus_cfg->e_baudrate,
+@@ -105,13 +200,13 @@ int initModbus(modbus_rtu_cfg_st *s_modbus_cfg)
+ 
+ int deinitModbus(void)
+ {
+-    if (NULL != gpioChip)
++    if (modbusRtuGpioLine)
+     {
+-        (void)gpiod_line_release(modbusRtuGpioLine);
+-        (void)gpiod_chip_close(gpioChip);
++        gpiod_line_request_release(modbusRtuGpioLine);
++        modbusRtuGpioLine = NULL;
+     }
+ 
+-    (void)flushModbusData(e_uart_channel);    
++    (void)flushModbusData(e_uart_channel);
+     (void)deinitUart(e_uart_channel);
+ 
+     modbus_fd = -1;
+@@ -274,10 +369,13 @@ static int setRtsHigh(void)
+ {
+     int r = -1;
+ 
+-    if (NULL != modbusRtuGpioLine)
++    if (modbusRtuGpioLine)
+     {
+-        r = gpiod_line_set_value(modbusRtuGpioLine, 1);
+-    }    
++        r = gpiod_line_request_set_value(
++                modbusRtuGpioLine,
++                modbusRtsOffset,
++                GPIOD_LINE_VALUE_ACTIVE);
++    }
+ 
+     return r;
+ }
+@@ -285,11 +383,14 @@ static int setRtsHigh(void)
+ static int setRtsLow(void)
+ {
+     int r = -1;
+-    
+-    if (NULL != modbusRtuGpioLine)
++
++    if (modbusRtuGpioLine)
+     {
+-        r = gpiod_line_set_value(modbusRtuGpioLine, 0);
+-    }    
++        r = gpiod_line_request_set_value(
++                modbusRtuGpioLine,
++                modbusRtsOffset,
++                GPIOD_LINE_VALUE_INACTIVE);
++    }
+ 
+     return r;
+ }

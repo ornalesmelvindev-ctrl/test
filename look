@@ -1,0 +1,18 @@
+look, maybe instead of looking at the /staging/update/udpate.log for the upgrade status, maybe we can use this one
+Last login: Sun Sep 20 10:48:08 2020
+admin@artesyn-shelf:~# busctl get-property ewd.shelf.updatemodule1 /ewd/shelf/updatemodule1/update0 ewd.shelf.updatemodule1.updateInterface UpdateStatus
+s "UPDATING"
+admin@artesyn-shelf:~# busctl get-property ewd.shelf.updatemodule1 /ewd/shelf/updatemodule1/update0 ewd.shelf.updatemodule1.updateInterface PercentComplete
+y 10
+admin@artesyn-shelf:~# while true; do busctl get-property ewd.shelf.updatemodule1 /ewd/shelf/updatemodule1/update0 ewd.shelf.updatemodule1.updateInterface PercentComple
+te; sleep 10; done
+y 10
+y 10
+y 10
+y 10
+^C
+admin@artesyn-shelf:~# while true; do busctl get-property ewd.shelf.updatemodule1 /ewd/shelf/updatemodule1/update0 ewd.shelf.updatemodule1.updateInterface UpdateStatus && busctl get-property ewd.shelf.updatemodule1 /ewd/shelf/updatemodule1/update0 ewd.shelf.updatemodule1.updateInterface PercentComplete; sleep 10; done
+s "UPDATING"
+y 10
+
+7:52

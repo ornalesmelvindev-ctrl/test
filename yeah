@@ -1,0 +1,94 @@
+# other device (has i2c/eeprom)
+# admin@artesyn-shelf:~# ls /sys/bus/i2c/devices/10-0052/eeprom
+/sys/bus/i2c/devices/10-0052/eeprom
+admin@artesyn-shelf:~# ls /sys/bus/i2c/devices/ | grep ^10-
+10-0052
+10-0068
+admin@artesyn-shelf:~# ls -l /sys/bus/i2c/devices/10-0052/
+total 0
+drwxr-xr-x 3 admin root    0 Mar 13  2026 10-00526
+lrwxrwxrwx 1 admin root    0 Dec 21 01:01 driver -> ../../../../../../../../bus/i2c/drivers/at24
+-rw------- 1 admin root 8192 Mar 13  2026 eeprom
+-r--r--r-- 1 admin root 4096 Dec 21 01:01 modalias
+-r--r--r-- 1 admin root 4096 Mar 13  2026 name
+lrwxrwxrwx 1 admin root    0 Dec 21 01:01 of_node -> ../../../../../../../../firmware/devicetree/base/ahb/apb/bus@1e78a000/i2c@580/eeprom@52
+drwxr-xr-x 2 admin root    0 Dec 21 01:01 power
+lrwxrwxrwx 1 admin root    0 Mar 13  2026 subsystem -> ../../../../../../../../bus/i2c
+-rw-r--r-- 1 admin root 4096 Mar 13  2026 uevent
+admin@artesyn-shelf:~# dmesg | grep -iE "i2c|at24|10-0052"
+[    5.665898] i2c_dev: i2c /dev entries driver
+[    5.679455] aspeed-i2c-bus 1e78a280.i2c: i2c bus 4 registered, irq 40
+[    5.687752] aspeed-i2c-bus 1e78a300.i2c: i2c bus 5 registered, irq 41
+[    5.703639] aspeed-i2c-bus 1e78a380.i2c: i2c bus 6 registered, irq 42
+[    5.719407] aspeed-i2c-bus 1e78a400.i2c: i2c bus 7 registered, irq 43
+[    5.763675] aspeed-i2c-bus 1e78a480.i2c: i2c bus 8 registered, irq 44
+[    5.778044] aspeed-i2c-bus 1e78a580.i2c: i2c bus 10 registered, irq 45
+[    5.786441] aspeed-i2c-bus 1e78a800.i2c: i2c bus 15 registered, irq 46
+[   10.904609] at24 10-0052: 8192 byte 24c64 EEPROM, writable, 16 bytes/write
+admin@artesyn-shelf:~# i2cdetect -y 10
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:                         -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+50: -- -- UU -- -- -- -- -- -- -- -- -- -- -- -- -- 
+60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+70: -- -- -- -- -- -- -- --                         
+admin@artesyn-shelf:~# zcat /proc/config.gz | grep -E "AT24|EEPROM"
+# EEPROM support
+CONFIG_EEPROM_AT24=m
+# CONFIG_EEPROM_AT25 is not set
+# CONFIG_EEPROM_MAX6875 is not set
+CONFIG_EEPROM_93CX6=y
+# CONFIG_EEPROM_93XX46 is not set
+# CONFIG_EEPROM_IDT_89HPESX is not set
+# CONFIG_EEPROM_EE1004 is not set
+# CONFIG_EEPROM_M24LR is not set
+# end of EEPROM support
+CONFIG_I2C_SLAVE_EEPROM=y
+
+# not working
+# admin@artesyn-shelf:~# ls /sys/bus/i2c/devices/ | grep ^10-
+10-0052
+10-0068
+admin@artesyn-shelf:~# ls -l /sys/bus/i2c/devices/10-0052/
+total 0
+-r--r--r-- 1 admin root 4096 Dec 21 01:01 modalias
+-r--r--r-- 1 admin root 4096 Dec 18 09:21 name
+lrwxrwxrwx 1 admin root    0 Dec 21 01:01 of_node -> ../../../../../../../../firmware/devicetree/base/ahb/apb/bus@1e78a000/i2c@580/eeprom@52
+drwxr-xr-x 2 admin root    0 Dec 21 01:01 power
+lrwxrwxrwx 1 admin root    0 Dec 18 09:21 subsystem -> ../../../../../../../../bus/i2c
+-rw-r--r-- 1 admin root 4096 Dec 18 09:21 uevent
+-r--r--r-- 1 admin root 4096 Dec 21 01:01 waiting_for_supplier
+admin@artesyn-shelf:~# dmesg | grep -iE "i2c|at24|10-0052"
+[    5.655410] i2c_dev: i2c /dev entries driver
+[    5.669025] aspeed-i2c-bus 1e78a280.i2c: i2c bus 4 registered, irq 40
+[    5.677519] aspeed-i2c-bus 1e78a300.i2c: i2c bus 5 registered, irq 41
+[    5.686087] aspeed-i2c-bus 1e78a380.i2c: i2c bus 6 registered, irq 42
+[    5.699780] aspeed-i2c-bus 1e78a400.i2c: i2c bus 7 registered, irq 43
+[    5.739291] aspeed-i2c-bus 1e78a480.i2c: i2c bus 8 registered, irq 44
+[    5.781531] aspeed-i2c-bus 1e78a580.i2c: i2c bus 10 registered, irq 45
+[    5.789907] aspeed-i2c-bus 1e78a800.i2c: i2c bus 15 registered, irq 46
+admin@artesyn-shelf:~# i2cdetect -y 10
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:                         -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+50: -- -- 52 -- -- -- -- -- -- -- -- -- -- -- -- -- 
+60: -- -- -- -- -- -- -- -- UU -- -- -- -- -- -- -- 
+70: -- -- -- -- -- -- -- --                         
+admin@artesyn-shelf:~# zcat /proc/config.gz | grep -E "AT24|EEPROM"
+# EEPROM support
+CONFIG_EEPROM_AT24=m
+# CONFIG_EEPROM_AT25 is not set
+# CONFIG_EEPROM_MAX6875 is not set
+CONFIG_EEPROM_93CX6=y
+# CONFIG_EEPROM_93XX46 is not set
+# CONFIG_EEPROM_IDT_89HPESX is not set
+# CONFIG_EEPROM_EE1004 is not set
+# CONFIG_EEPROM_M24LR is not set
+# end of EEPROM support
+CONFIG_I2C_SLAVE_EEPROM=y

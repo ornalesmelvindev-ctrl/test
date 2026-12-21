@@ -1,0 +1,220 @@
+diff --git a/dbus-sub.c b/dbus-sub.c
+index 46d78d2..8f8652e 100644
+--- a/dbus-sub.c
++++ b/dbus-sub.c
+@@ -3,6 +3,7 @@
+ #include <string.h>
+ #include <stdlib.h>
+ #include <errno.h>
++#include <stdint.h>
+ 
+ #include "dbus-service.h"
+ #include "dbus-sub.h"
+@@ -33,7 +34,7 @@ static int sighandler1(sd_bus_message *m, void *userdata, sd_bus_error *ret_erro
+ {
+ 	int r           = -1;
+ 	char *str       = NULL;
+-    uint8_t channel = ((uint8_t *)userdata);
++    uint8_t channel = (uint8_t)(uintptr_t)userdata;
+ 
+     if (AE_DBUS_SUB_CHANNEL_COUNT > channel)
+     {
+@@ -56,7 +57,7 @@ static int sighandler2(sd_bus_message *m, void *userdata, sd_bus_error *ret_erro
+ {
+ 	int r           = -1;
+ 	char *str       = NULL;
+-    uint8_t channel = ((uint8_t *)userdata);
++    uint8_t channel = (uint8_t)(uintptr_t)userdata;
+ 
+     if (AE_DBUS_SUB_CHANNEL_COUNT > channel)
+     {
+@@ -79,7 +80,7 @@ static int sighandler3(sd_bus_message *m, void *userdata, sd_bus_error *ret_erro
+ {
+ 	int r           = -1;
+ 	char *str       = NULL;
+-    uint8_t channel = ((uint8_t *)userdata);
++    uint8_t channel = (uint8_t)(uintptr_t)userdata;
+ 
+     if (AE_DBUS_SUB_CHANNEL_COUNT > channel)
+     {
+@@ -145,7 +146,7 @@ int dbus_sub_add_topic(ae_dbus_sub_channel_et e_channel, char *interface, char *
+     {
+         if (NULL != p_userCallBack)
+         {
+-            p_userCallBackSignalHandler[e_channel] = (cb_funcPtr_t *)p_userCallBack;
++            p_userCallBackSignalHandler[e_channel] = p_userCallBack;
+         }
+ 
+         r = dbus_add_match(buffer, arrSignalHandler[e_channel], (void *)e_channel);
+diff --git a/helpers.c b/helpers.c
+index 2468e33..c209e64 100644
+--- a/helpers.c
++++ b/helpers.c
+@@ -95,23 +95,31 @@ char *replaceCharacter(char *p_data, const char ch, const char r)
+     return &charRepBuff[0];
+ }
+ 
+-static char hexStrBuff[256] = { 0 };
+-char *hexString2Ascii(char *p_hexstring)
++static char hexStrBuff[256];
++char *hexString2Ascii(const char *hexstring)
+ {
+-    size_t sz_len;
++    size_t hexlen = strlen(hexstring);
++
++    if ((hexlen & 1U) != 0)
++        return NULL;
+ 
+-    sz_len = strlen(p_hexstring);
+-    memset((void *)&hexStrBuff[0], 0, ARRAY_SIZE(hexStrBuff));
++    size_t outlen = hexlen / 2;
+ 
+-    for (int i = 0; i < sz_len; i+=2)
++    if (outlen >= sizeof(hexStrBuff))
++        return NULL;
++
++    for (size_t i = 0; i < outlen; i++)
+     {
+-        int buf[1] = { 0 };
++        unsigned int value;
++
++        if (sscanf(&hexstring[i * 2], "%2x", &value) != 1)
++            return NULL;
+ 
+-        (void)sscanf((p_hexstring + i), "%2x", &buf[0]);
+-        (void)strcat(hexStrBuff, buf);
++        hexStrBuff[i] = (char)value;
+     }
+ 
+-    return &hexStrBuff[0];
++    hexStrBuff[outlen] = '\0';
++    return hexStrBuff;
+ }
+ 
+ static char arrStringBuff[256] = { 0 };
+diff --git a/include/helpers.h b/include/helpers.h
+index 8ab80d9..e2a6bed 100644
+--- a/include/helpers.h
++++ b/include/helpers.h
+@@ -22,7 +22,7 @@ const char *trimTrailingWhiteSpaces(const char *s_data);
+ char *trimTrailingCharacter(char *p_data, const char ch);
+ char *removeCharacter(char *p_data, const char ch);
+ char *replaceCharacter(char *p_data, const char ch, const char r);
+-char *hexString2Ascii(char *p_hexstring);
++char *hexString2Ascii(const char *p_hexstring);
+ const char *convertArray2String(uint16_t *pu16_data, size_t sz_len);
+ double convertHalfWord2Double(uint16_t u16_data, uint8_t n, data_format_et e_format);
+ const char *epoch2DateTimeString(time_t ts);
+diff --git a/modbus-master.c b/modbus-master.c
+index 98e7fdb..21b7382 100644
+--- a/modbus-master.c
++++ b/modbus-master.c
+@@ -11,6 +11,7 @@
+ #include <errno.h>
+ 
+ static modbus_t *modbus_ctx;
++#ifdef USE_DUNFELL
+ static struct gpiod_line *modbusRtuGpioLine;
+ static struct gpiod_chip *gpioChip;
+ 
+@@ -27,6 +28,16 @@ void modbus_custom_rts(modbus_t *ctx, int on)
+         r = gpiod_line_set_value(modbusRtuGpioLine, 0);
+     }
+ }
++#else
++static struct gpiod_line_request *modbusRtuGpioLine;
++
++void modbus_custom_rts(modbus_t *ctx, int on)
++{
++    (void)ctx;
++
++    gpiod_line_request_set_value( modbusRtuGpioLine, MODBUS_RTS_GPIO_LINE, on ? GPIOD_LINE_VALUE_ACTIVE : GPIOD_LINE_VALUE_INACTIVE);
++}
++#endif
+ 
+ //TODO: create a modbus_register_map to handle buffers in raw format to easily access registers current value without requesting it when situation demands it
+ int initModbus(void)
+@@ -35,10 +46,13 @@ int initModbus(void)
+ 	{
+ 		return 1;
+ 	}
+-
++#ifdef USE_DUNFELL
+ 	DEBUG_PRINT("GPIOD Version: %s\n", gpiod_version_string());
++#else
++    DEBUG_PRINT("GPIOD Version: %s\n", gpiod_api_version());
++#endif
+ 	DEBUG_PRINT("Libmodbus Version: %s\n", LIBMODBUS_VERSION_STRING);
+-
++#ifdef USE_DUNFELL
+ 	/* Setup RTS pin */
+ 	gpioChip            = gpiod_chip_open(MODBUS_RTS_GPIO_CHIP);
+ 	modbusRtuGpioLine   = gpiod_chip_get_line(gpioChip, MODBUS_RTS_GPIO_LINE);
+@@ -47,7 +61,55 @@ int initModbus(void)
+ 		printf("error setting RTS pin\n");
+ 		return -1;
+ 	}
++#else
++    struct gpiod_chip *chip;
++    struct gpiod_line_settings *settings;
++    struct gpiod_line_config *line_cfg;
++    struct gpiod_request_config *req_cfg;
++    unsigned int offset = MODBUS_RTS_GPIO_LINE;
++
++    chip = gpiod_chip_open(MODBUS_RTS_GPIO_CHIP);
++    if (!chip)
++    {
++        printf("failed to open gpio chip\n");
++        return -1;
++    }
++
++    settings = gpiod_line_settings_new();
++    line_cfg = gpiod_line_config_new();
++    req_cfg  = gpiod_request_config_new();
++
++    if (!settings || !line_cfg || !req_cfg)
++    {
++        printf("failed creating gpiod structures\n");
++        return -1;
++    }
++
++    gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_OUTPUT);
++    gpiod_line_settings_set_output_value(settings, GPIOD_LINE_VALUE_ACTIVE);
++
++    if (gpiod_line_config_add_line_settings(line_cfg, &offset, 1, settings))
++    {
++        printf("failed configuring gpio line\n");
++        return -1;
++    }
++
++    gpiod_request_config_set_consumer( req_cfg, "gpio");
++
++    modbusRtuGpioLine = gpiod_chip_request_lines( chip, req_cfg, line_cfg);
++
++    if (!modbusRtuGpioLine)
++    {
++        printf("error setting RTS pin\n");
++        return -1;
++    }
++
++    gpiod_request_config_free(req_cfg);
++    gpiod_line_config_free(line_cfg);
++    gpiod_line_settings_free(settings);
+ 
++    gpiod_chip_close(chip);
++#endif
+ 	if ( (modbus_ctx = modbus_new_rtu(MODBUS_PORT_NAME,
+ 									MODBUS_BAUDRATE,
+ 									MODBUS_PARITY,
+diff --git a/monitor_dynamic.c b/monitor_dynamic.c
+index d337117..8a2805f 100644
+--- a/monitor_dynamic.c
++++ b/monitor_dynamic.c
+@@ -3,6 +3,7 @@
+ #include "modbus-master.h"
+ #include "helpers.h"
+ #include "poll_manager.h"
++#include "logs-client.h"
+ 
+ #include <string.h>
+ #include <stdlib.h>

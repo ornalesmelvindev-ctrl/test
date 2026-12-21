@@ -1,0 +1,370 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d599076..8f6cf2a 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 2.8)
++cmake_minimum_required(VERSION 3.5)
+ 
+ project(gpioinputmodule)
+ 
+diff --git a/gpio-input-module.c b/gpio-input-module.c
+index 925d395..e4c06dc 100644
+--- a/gpio-input-module.c
++++ b/gpio-input-module.c
+@@ -4,13 +4,14 @@
+ #include <gpiod.h>
+ #include <signal.h>
+ #include <string.h>
++#include <stdbool.h>
+ #include <json-c/json.h>
+ 
+ 
+ #include <systemd/sd-event.h>
+ #include <systemd/sd-bus.h>
+ 
+-#define DEBUG 0
++#define DEBUG 1
+ #define DEBUG_PRINT(fmt, ...) \
+         do { if (DEBUG) fprintf(stderr, "%s:%d:%s(): " fmt, __FILE__, \
+                                 __LINE__, __func__, ##__VA_ARGS__); } while (0)
+@@ -24,13 +25,14 @@
+ 
+ 
+ typedef struct {
+-        struct gpiod_line *gpioline;
++        struct gpiod_chip *gpiochip;
++        struct gpiod_line_request *gpioline;
++        unsigned int gpio_offset;
+         uint8_t desired_state;
+         char gpio_object_name[32];
+-        /*if gpioline sucessfully handled by this module*/
+         bool is_initialized;
+         sd_bus *sdbus;
+-}gpio_object_properties_t;
++} gpio_object_properties_t;
+ 
+ sd_event *createEventLoop() 
+ {
+@@ -97,14 +99,11 @@ void runEventLoop(sd_event *event)
+ 
+ static int method_readGpio(sd_bus_message *m, void *userdata, sd_bus_error *ret_error) 
+ {
+-        uint32_t chip_number, gpio_line;
+         int ret;
+-        int err_num;
+ 
+         gpio_object_properties_t * gpio_data =  (gpio_object_properties_t *) userdata;
+         
+-        ret = gpiod_line_get_value(gpio_data->gpioline);
+-
++        ret = gpiod_line_request_get_value(gpio_data->gpioline, gpio_data->gpio_offset);
+  
+         if(ret >= 0)
+         {
+@@ -120,49 +119,76 @@ int property_isActiveLow(
+         sd_bus *bus, const char *path, const char *interface, const char *property,
+         sd_bus_message *reply, void *userdata, sd_bus_error *ret_error)
+ {
+-        gpio_object_properties_t * gpio_data =  (gpio_object_properties_t *) userdata;
+-        if(gpiod_line_active_state(gpio_data->gpioline) == GPIOD_LINE_ACTIVE_STATE_LOW)
+-        {
+-                return sd_bus_message_append(reply, "b", true );
+-        }
+-        else if(gpiod_line_active_state(gpio_data->gpioline) == GPIOD_LINE_ACTIVE_STATE_HIGH)
+-        {
+-                return sd_bus_message_append(reply, "b", false );
+-        }
+-        else
++        gpio_object_properties_t *gpio_data = (gpio_object_properties_t *)userdata;
++
++        struct gpiod_line_info *info =
++                gpiod_chip_get_line_info(gpio_data->gpiochip,  gpio_data->gpio_offset);
++
++        if (!info)
+         {
+                 sd_bus_error_set_const(ret_error, "ewd.shelf.readGpioError", "Error in handling property");
++                return -EINVAL;
+         }
+ 
++        bool active_low = gpiod_line_info_is_active_low(info);
++        gpiod_line_info_free(info);
++
++        return sd_bus_message_append(reply, "b", active_low);
+ }
+ 
+ static int io_handler(sd_event_source *es, int fd, uint32_t revents, void *userdata) 
+ {
+         int r ;
+         char fullpath[100];
+-        struct gpiod_line_event event;
++        struct gpiod_edge_event_buffer *buffer;
++        struct gpiod_edge_event *event;
++        enum gpiod_edge_event_type event_type;
+         gpio_object_properties_t * gpio_data =  (gpio_object_properties_t *) userdata;
+         strcpy(fullpath,GPIO_INPUT_DBUS_BASE_OBJECT_PATH);
+         strcat(fullpath,gpio_data->gpio_object_name);
+         DEBUG_PRINT("came here fd=%d , %s\n", fd, fullpath);
+-        r = gpiod_line_event_read_fd(fd, &event);
+-        if( r < 0 )
++       
++        buffer = gpiod_edge_event_buffer_new(1);
++        if (!buffer)
++        {
++                return -1;
++        }
++
++        r = gpiod_line_request_read_edge_events(gpio_data->gpioline, buffer, 1);
++        if (r <= 0)
+         {
++                gpiod_edge_event_buffer_free(buffer);
+                 return -1;
+         }
+-        DEBUG_PRINT("gpiod_line_event %d\n", event.event_type);
++
++        event = gpiod_edge_event_buffer_get_event(buffer, 0);
++        if (!event)
++        {
++                gpiod_edge_event_buffer_free(buffer);
++                return -1;
++        }
++
++        event_type = gpiod_edge_event_get_event_type(event);
++        DEBUG_PRINT("gpiod_edge_event %d\n", event_type);
+ 
+         /*
+-	 * GPIOD_LINE_EVENT_RISING_EDGE = 1,
+-	 * GPIOD_LINE_EVENT_FALLING_EDGE = 2,
++	 * GPIOD_EDGE_EVENT_RISING_EDGE = 1,
++	 * GPIOD_EDGE_EVENT_FALLING_EDGE = 2,
+         */
+-        r = sd_bus_emit_signal(gpio_data->sdbus, fullpath, GPIO_INPUT_DBUS_INTERFACE_NAME, "EdgeTrigger", "i", event.event_type);
++        r = sd_bus_emit_signal(gpio_data->sdbus,
++                       fullpath,
++                       GPIO_INPUT_DBUS_INTERFACE_NAME,
++                       "EdgeTrigger",
++                       "i",
++                       event_type);
+         if( r < 0 )
+         {
++                gpiod_edge_event_buffer_free(buffer);
+                 DEBUG_PRINT("errono: %d\n", r);
+                 return -1;
+         }
+ 
++        gpiod_edge_event_buffer_free(buffer);
+         return 0;
+ }
+ 
+@@ -189,7 +215,7 @@ int main(int argc, char *argv[]) {
+         sd_event_source *event_source = NULL;
+ 
+ 
+-        DEBUG_PRINT("GPIOD Version: %s\n", gpiod_version_string());
++        DEBUG_PRINT("GPIOD Version: %s\n", gpiod_api_version());
+         DEBUG_PRINT("Json-c Version: %s\n", json_c_version());
+         DEBUG_PRINT("Json-c Version Number: %d\n", json_c_version_num());
+ 
+@@ -207,7 +233,7 @@ int main(int argc, char *argv[]) {
+         }
+         root_length =  json_object_array_length(root);
+         DEBUG_PRINT("root_length: %d\n", root_length);
+-        gpio_chip_list = malloc(root_length * sizeof(struct gpiod_chip*));
++        gpio_chip_list = calloc(root_length, sizeof(struct gpiod_chip *));
+ 
+         for(int i=0 ; i < root_length ; i++)
+         {
+@@ -217,7 +243,7 @@ int main(int argc, char *argv[]) {
+                 total_number_of_lines += gpio_chip_info_length;
+         }
+         DEBUG_PRINT("total_number_of_lines: %d\n", total_number_of_lines);
+-        gpio_objects_properties_list = malloc(total_number_of_lines * sizeof(gpio_object_properties_t));
++        gpio_objects_properties_list = calloc(total_number_of_lines, sizeof(gpio_object_properties_t));
+ 
+         for(int i=0 ; i < root_length ; i++)
+         {
+@@ -226,65 +252,108 @@ int main(int argc, char *argv[]) {
+                 DEBUG_PRINT("\tchip: %s\n", json_object_get_string(chip_path));
+ 
+                 gpio_chip_list[i] = gpiod_chip_open(json_object_get_string(chip_path));
+-                if (gpio_chip_list[i] == NULL)
++                if (!gpio_chip_list[i])
+                 {
+                         DEBUG_PRINT("error opening gpiochip\n");
++                        continue;
+                 }
+                 json_object *chip_info = json_object_object_get(gpio_chip_object, "chipInfo");
+                 gpio_chip_info_length =  json_object_array_length(chip_info);
+                 DEBUG_PRINT("gpio_chip_info_length: %d\n", gpio_chip_info_length);
+ 
+-                for( int j=0 ; j < gpio_chip_info_length ; j++)
++                for (int j = 0; j < gpio_chip_info_length; j++)
+                 {
++                        struct gpiod_line_info *info;
++                        struct gpiod_line_settings *settings;
++                        struct gpiod_line_config *line_cfg;
++                        struct gpiod_request_config *req_cfg;
++                        unsigned int offset;
++
+                         temp = json_object_array_get_idx(chip_info, j);
++
+                         json_object *gpio_name = json_object_object_get(temp, "Name");
+                         json_object *gpio_num = json_object_object_get(temp, "GpioNum");
+                         json_object *gpio_active_state = json_object_object_get(temp, "ActiveLow");
+-                        DEBUG_PRINT("\tnumber %s: %d, Initial_state: %d\n",  json_object_get_string(gpio_name), json_object_get_int(gpio_num), json_object_get_boolean(gpio_active_state));
+-                        /* GPIO line configuration, default to monitor both edge */
+-                        struct gpiod_line_request_config config =
+-                        {
+-                        // "gpio_monitor", GPIOD_LINE_REQUEST_DIRECTION_INPUT, 0
+-                        "gpio_monitor", GPIOD_LINE_REQUEST_EVENT_BOTH_EDGES, 0
+-                        };
+ 
+-                        gpio_objects_properties_list[j].gpioline = gpiod_chip_get_line(gpio_chip_list[i], json_object_get_int(gpio_num));
+-                        if (gpio_objects_properties_list[j].gpioline == NULL)
++                        offset = json_object_get_int(gpio_num);
++
++                        gpio_objects_properties_list[j].gpiochip = gpio_chip_list[i];
++                        gpio_objects_properties_list[j].gpio_offset = offset;
++
++                        DEBUG_PRINT("\tnumber %s: %d, Initial_state: %d\n",
++                                json_object_get_string(gpio_name),
++                                offset,
++                                json_object_get_boolean(gpio_active_state));
++
++                        info = gpiod_chip_get_line_info(gpio_chip_list[i], offset);
++                        if (!info)
+                         {
+-                                DEBUG_PRINT("could not get line %d\n", j);
++                                DEBUG_PRINT("could not get line info %d\n", offset);
++                                continue;
+                         }
+-                        if(gpiod_line_is_used(gpio_objects_properties_list[j].gpioline))
++
++                        if (gpiod_line_info_is_used(info))
+                         {
+                                 DEBUG_PRINT("gpio %s in use\n", json_object_get_string(gpio_name));
++
++                                gpiod_line_info_free(info);
++                                continue;
++                        }
++
++                        gpiod_line_info_free(info);
++
++                        settings = gpiod_line_settings_new();
++                        line_cfg = gpiod_line_config_new();
++                        req_cfg = gpiod_request_config_new();
++
++                        if (!settings || !line_cfg || !req_cfg)
++                        {
++                                DEBUG_PRINT("failed creating gpiod structures\n");
++                                continue;
++                        }
++
++                        gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_INPUT);
++                        gpiod_line_settings_set_edge_detection(settings, GPIOD_LINE_EDGE_BOTH);
++                        gpiod_line_settings_set_active_low(settings, json_object_get_boolean(gpio_active_state));
++                        gpiod_line_config_add_line_settings(line_cfg, &offset, 1, settings);
++                        gpiod_request_config_set_consumer(req_cfg, "gpio_monitor");
++
++                        gpio_objects_properties_list[j].gpioline = gpiod_chip_request_lines(gpio_chip_list[i], req_cfg, line_cfg);
++
++                        gpiod_request_config_free(req_cfg);
++                        gpiod_line_config_free(line_cfg);
++                        gpiod_line_settings_free(settings);
++
++                        if (!gpio_objects_properties_list[j].gpioline)
++                        {
++                                DEBUG_PRINT("Error in requesting gpio: %s\n",
++                                        strerror(errno));
++                                continue;
+                         }
+-                        else
++
++                        gpio_objects_properties_list[j].is_initialized = true;
++
++                        int gpioLineFd =
++                                gpiod_line_request_get_fd( gpio_objects_properties_list[j].gpioline);
++
++                        if (gpioLineFd < 0)
+                         {
++                                DEBUG_PRINT("Failed to get fd for gpioLineEvent\n");
++                                return -1;
++                        }
+ 
+-                                // r = gpiod_line_request_input_flags (gpio_objects_properties_list[j].gpioline, "gpioinput", json_object_get_boolean(gpio_active_state) ? GPIOD_LINE_REQUEST_FLAG_ACTIVE_LOW: 0 );
+-                                r = gpiod_line_request(gpio_objects_properties_list[j].gpioline, &config, 0);
+-                                if (r != 0)
+-                                {
+-                                        DEBUG_PRINT("Error in requesting gpio: %s\n", strerror(errno));
+-                                }
+-                                else
+-                                {
+-                                        gpio_objects_properties_list[j].is_initialized = true;
+-                                        int gpioLineFd = gpiod_line_event_get_fd(gpio_objects_properties_list[j].gpioline);
+-                                        if (gpioLineFd < 0)
+-                                        {
+-                                                DEBUG_PRINT("Failed to get fd for gpioLineEvent\n");
+-                                                return -1;
+-                                        }
+-                                        else
+-                                        {
+-                                                if (sd_event_add_io(event, NULL, gpioLineFd, EPOLLIN | EPOLLPRI,io_handler, &gpio_objects_properties_list[j]) < 0) 
+-                                                {
+-                                                        DEBUG_PRINT("nothing here\n");
+-                                                }
+-                                        }
+-                                }
+-                                strcpy(gpio_objects_properties_list[j].gpio_object_name,json_object_get_string(gpio_name));
++                        if (sd_event_add_io(event,
++                                        NULL,
++                                        gpioLineFd,
++                                        EPOLLIN | EPOLLPRI,
++                                        io_handler,
++                                        &gpio_objects_properties_list[j]) < 0)
++                        {
++                                DEBUG_PRINT("nothing here\n");
+                         }
++
++                        strcpy(gpio_objects_properties_list[j].gpio_object_name,
++                        json_object_get_string(gpio_name));
+                 }
+         }
+ 
+diff --git a/test/gpio-input-client.c b/test/gpio-input-client.c
+index 8508031..1d7fd38 100644
+--- a/test/gpio-input-client.c
++++ b/test/gpio-input-client.c
+@@ -4,7 +4,6 @@
+ #include <gpiod.h>
+ #include <signal.h>
+ #include <string.h>
+-#include <gpiod.h>
+ 
+ #include <systemd/sd-bus.h>
+ #include <systemd/sd-event.h>
+@@ -87,12 +86,13 @@ int signalCallback(sd_bus_message *message, void *userData, sd_bus_error *return
+         return -1;
+     }
+ 
++    DEBUG_PRINT("Received signal edge type: %s\n",
++            (event_type == GPIOD_EDGE_EVENT_RISING_EDGE)
++            ? "GPIOD_EDGE_EVENT_RISING_EDGE"
++            : (event_type == GPIOD_EDGE_EVENT_FALLING_EDGE)
++            ? "GPIOD_EDGE_EVENT_FALLING_EDGE"
++            : "Unknown event type");
+ 
+-    DEBUG_PRINT("Received signal edge type:  %s\n", (event_type == GPIOD_LINE_EVENT_RISING_EDGE) \  
+-                                                    ? "GPIOD_LINE_EVENT_RISING_EDGE" \
+-                                                    : (event_type == GPIOD_LINE_EVENT_FALLING_EDGE) \
+-                                                    ? "GPIOD_LINE_EVENT_FALLING_EDGE" \
+-                                                    : "Unknown event type");
+     return errorCode;
+ }
+ 
+@@ -158,4 +158,6 @@ int main(int argc, char *argv[]) {
+     sd_bus_error_free(&sdBusError);
+     sd_bus_message_unref(message);
+     sd_bus_unref(sdBus);
++    
++    return errorCode < 0 ? EXIT_FAILURE : EXIT_SUCCESS;
+ }
