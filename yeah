@@ -1,94 +1,651 @@
-# other device (has i2c/eeprom)
-# admin@artesyn-shelf:~# ls /sys/bus/i2c/devices/10-0052/eeprom
-/sys/bus/i2c/devices/10-0052/eeprom
-admin@artesyn-shelf:~# ls /sys/bus/i2c/devices/ | grep ^10-
-10-0052
-10-0068
-admin@artesyn-shelf:~# ls -l /sys/bus/i2c/devices/10-0052/
-total 0
-drwxr-xr-x 3 admin root    0 Mar 13  2026 10-00526
-lrwxrwxrwx 1 admin root    0 Dec 21 01:01 driver -> ../../../../../../../../bus/i2c/drivers/at24
--rw------- 1 admin root 8192 Mar 13  2026 eeprom
--r--r--r-- 1 admin root 4096 Dec 21 01:01 modalias
--r--r--r-- 1 admin root 4096 Mar 13  2026 name
-lrwxrwxrwx 1 admin root    0 Dec 21 01:01 of_node -> ../../../../../../../../firmware/devicetree/base/ahb/apb/bus@1e78a000/i2c@580/eeprom@52
-drwxr-xr-x 2 admin root    0 Dec 21 01:01 power
-lrwxrwxrwx 1 admin root    0 Mar 13  2026 subsystem -> ../../../../../../../../bus/i2c
--rw-r--r-- 1 admin root 4096 Mar 13  2026 uevent
-admin@artesyn-shelf:~# dmesg | grep -iE "i2c|at24|10-0052"
-[    5.665898] i2c_dev: i2c /dev entries driver
-[    5.679455] aspeed-i2c-bus 1e78a280.i2c: i2c bus 4 registered, irq 40
-[    5.687752] aspeed-i2c-bus 1e78a300.i2c: i2c bus 5 registered, irq 41
-[    5.703639] aspeed-i2c-bus 1e78a380.i2c: i2c bus 6 registered, irq 42
-[    5.719407] aspeed-i2c-bus 1e78a400.i2c: i2c bus 7 registered, irq 43
-[    5.763675] aspeed-i2c-bus 1e78a480.i2c: i2c bus 8 registered, irq 44
-[    5.778044] aspeed-i2c-bus 1e78a580.i2c: i2c bus 10 registered, irq 45
-[    5.786441] aspeed-i2c-bus 1e78a800.i2c: i2c bus 15 registered, irq 46
-[   10.904609] at24 10-0052: 8192 byte 24c64 EEPROM, writable, 16 bytes/write
-admin@artesyn-shelf:~# i2cdetect -y 10
-     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
-00:                         -- -- -- -- -- -- -- -- 
-10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-50: -- -- UU -- -- -- -- -- -- -- -- -- -- -- -- -- 
-60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-70: -- -- -- -- -- -- -- --                         
-admin@artesyn-shelf:~# zcat /proc/config.gz | grep -E "AT24|EEPROM"
-# EEPROM support
-CONFIG_EEPROM_AT24=m
-# CONFIG_EEPROM_AT25 is not set
-# CONFIG_EEPROM_MAX6875 is not set
-CONFIG_EEPROM_93CX6=y
-# CONFIG_EEPROM_93XX46 is not set
-# CONFIG_EEPROM_IDT_89HPESX is not set
-# CONFIG_EEPROM_EE1004 is not set
-# CONFIG_EEPROM_M24LR is not set
-# end of EEPROM support
-CONFIG_I2C_SLAVE_EEPROM=y
+Take note I migrated from dunfell to wrynose
 
-# not working
-# admin@artesyn-shelf:~# ls /sys/bus/i2c/devices/ | grep ^10-
-10-0052
-10-0068
-admin@artesyn-shelf:~# ls -l /sys/bus/i2c/devices/10-0052/
-total 0
--r--r--r-- 1 admin root 4096 Dec 21 01:01 modalias
--r--r--r-- 1 admin root 4096 Dec 18 09:21 name
-lrwxrwxrwx 1 admin root    0 Dec 21 01:01 of_node -> ../../../../../../../../firmware/devicetree/base/ahb/apb/bus@1e78a000/i2c@580/eeprom@52
-drwxr-xr-x 2 admin root    0 Dec 21 01:01 power
-lrwxrwxrwx 1 admin root    0 Dec 18 09:21 subsystem -> ../../../../../../../../bus/i2c
--rw-r--r-- 1 admin root 4096 Dec 18 09:21 uevent
--r--r--r-- 1 admin root 4096 Dec 21 01:01 waiting_for_supplier
-admin@artesyn-shelf:~# dmesg | grep -iE "i2c|at24|10-0052"
-[    5.655410] i2c_dev: i2c /dev entries driver
-[    5.669025] aspeed-i2c-bus 1e78a280.i2c: i2c bus 4 registered, irq 40
-[    5.677519] aspeed-i2c-bus 1e78a300.i2c: i2c bus 5 registered, irq 41
-[    5.686087] aspeed-i2c-bus 1e78a380.i2c: i2c bus 6 registered, irq 42
-[    5.699780] aspeed-i2c-bus 1e78a400.i2c: i2c bus 7 registered, irq 43
-[    5.739291] aspeed-i2c-bus 1e78a480.i2c: i2c bus 8 registered, irq 44
-[    5.781531] aspeed-i2c-bus 1e78a580.i2c: i2c bus 10 registered, irq 45
-[    5.789907] aspeed-i2c-bus 1e78a800.i2c: i2c bus 15 registered, irq 46
-admin@artesyn-shelf:~# i2cdetect -y 10
-     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
-00:                         -- -- -- -- -- -- -- -- 
-10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
-50: -- -- 52 -- -- -- -- -- -- -- -- -- -- -- -- -- 
-60: -- -- -- -- -- -- -- -- UU -- -- -- -- -- -- -- 
-70: -- -- -- -- -- -- -- --                         
-admin@artesyn-shelf:~# zcat /proc/config.gz | grep -E "AT24|EEPROM"
-# EEPROM support
-CONFIG_EEPROM_AT24=m
-# CONFIG_EEPROM_AT25 is not set
-# CONFIG_EEPROM_MAX6875 is not set
-CONFIG_EEPROM_93CX6=y
-# CONFIG_EEPROM_93XX46 is not set
-# CONFIG_EEPROM_IDT_89HPESX is not set
-# CONFIG_EEPROM_EE1004 is not set
-# CONFIG_EEPROM_M24LR is not set
-# end of EEPROM support
-CONFIG_I2C_SLAVE_EEPROM=y
+why??
+
+int sendModbusRawRequest(uint8_t *pu8_reqData, size_t sz_reqLen,
+                        uint8_t *pu8_rspData, size_t sz_rspLen)
+{
+    int r                                               = -1;
+    uint8_t u8_rawRequest[MODBUS_RTU_MAX_DATA_SIZE]     = { 0 };
+    uint8_t u8_rawResponse[MODBUS_RTU_MAX_DATA_SIZE]    = { 0 };
+    uint16_t crc16      = 0xFFFF;
+    uint16_t rcvCrc16   = 0xFFFF;
+
+    if (NULL == pu8_reqData)
+    {
+        return -1;
+    }
+
+    memcpy((void *)&u8_rawRequest[0], pu8_reqData, sz_reqLen);
+    crc16 = computeModbusCrc16(crc16, &u8_rawRequest[0], sz_reqLen);
+    u8_rawRequest[sz_reqLen]     = (crc16 & 0xFF);
+    u8_rawRequest[sz_reqLen + 1] = ((crc16 >> 8) & 0xFF);
+
+    int reqLen = writeUartBlock(e_uart_channel, &u8_rawRequest[0], (sz_reqLen + MODBUS_CRC_BYTE_COUNT), &setRts);
+
+    if (true == b_is_debug_mode)
+    {
+        fprintf(stdout, "TX: \n");
+        for (uint8_t i = 0; i < reqLen; i++)
+        {
+            fprintf(stdout, "<%02X> ", u8_rawRequest[i]);
+        }
+        fprintf(stdout, "\n\n");
+    }
+
+    int rspLen = readUartBlock(e_uart_channel, &u8_rawResponse[0], (sz_rspLen + MODBUS_CRC_BYTE_COUNT));
+
+    if (true == b_is_debug_mode)
+    {         
+        fprintf(stdout, "RX: \n");      
+        for (uint8_t i = 0; i < rspLen; i++)
+        {
+            fprintf(stdout, "<%02X> ", u8_rawResponse[i]);
+        }
+        fprintf(stdout, "\n\n");
+    }
+
+    if (1 < rspLen)
+    {
+        crc16 = 0xFFFF;
+        crc16 = computeModbusCrc16(crc16, &u8_rawResponse[0], rspLen-2);
+        rcvCrc16      = (u8_rawResponse[rspLen - 2] & 0xFF);
+        rcvCrc16     |= ((uint16_t)u8_rawResponse[rspLen - 1] << 8);
+
+        if (rcvCrc16 != crc16)
+        {
+            printf("Wrong CRC! Computed: %04X Received: %04X\n", crc16, rcvCrc16);
+        }
+        else
+        {
+            if (u8_rawResponse[MODBUS_REQ_FUNCTION_CODE_INDEX] & 0x80)
+            {
+                printf("Error Exception: %02X\n", u8_rawResponse[MODBUS_REQ_FUNCTION_CODE_INDEX]);
+            }
+
+            if ((NULL != pu8_rspData)   &&
+                (0 < rspLen)
+            )
+            {
+                memcpy(pu8_rspData, &u8_rawResponse[0], rspLen);
+                r = rspLen;
+            }
+        }
+    }
+
+    return r;
+}
+
+uint16_t computeModbusCrc16(uint16_t u16_initialCrc, uint8_t *pu8_data, size_t len)
+{
+    uint16_t crc16;    
+    uint16_t x, y, z;
+
+    crc16 = u16_initialCrc;
+    for (uint8_t i = 0; i < len; i++)
+    {
+        x = (crc16 ^ pu8_data[i]);
+        x &= 0xFF;
+
+        y  = (x >> 4);
+        y ^= x;
+
+        y ^= (y >> 2);
+        y ^= (y >> 1);
+        y &= 1;
+
+        z  = (y << 8);
+        z |= x;
+
+        crc16 = (crc16 >> 8) ^ (z << 6) ^ (z << 7) ^ (z >> 8);
+    }
+
+    crc16 &= 0xFFFF;
+
+    return crc16;
+}
+
+int writeUartBlock(uart_channel_et e_channel, uint8_t *pu8_data, size_t len, int (*cb_setRts)(int))
+{
+    int r                                   = -1;
+    int reqLen                              = 0;
+    int fd                                  = -1;
+    char sysfile[UART_MAX_BUFFER_LENGTH]    = { 0 };
+
+    if (UART_CHANNEL_COUNT > e_channel)
+    {
+        (void)sprintf(&sysfile[0], "/dev/ttyS%d", e_channel);
+        fd = open(sysfile, O_RDWR | O_NOCTTY);
+        if (0 > fd)
+        {
+            /* do nothing */
+        }
+        else
+        {
+            if (NULL != cb_setRts)
+            {
+                cb_setRts(1);
+                usleep(uartTimeout.inter_byte);
+            }
+
+            do
+            {
+                reqLen += write(fd, &pu8_data[reqLen], (len-reqLen));
+            } while (reqLen < len);
+
+            r = reqLen;
+
+            if (NULL != cb_setRts)
+            {
+                usleep((uartTimeout.inter_byte * len) + uartTimeout.tx_offset);
+                cb_setRts(0);                
+            }
+        }
+
+        close(fd);
+    }
+
+    return r;
+}
+
+int readUartBlock(uart_channel_et e_channel, uint8_t *pu8_data, size_t len)
+{
+    int r                                   = -1;
+    int fd                                  = -1;
+    char sysfile[UART_MAX_BUFFER_LENGTH]    = { 0 };
+    int rspLen                              = 0;
+    uint8_t buffer[UART_MAX_BUFFER_LENGTH]  = { 0 };
+    int pollrc                              = -1;
+    struct pollfd poll_fd                   = { 0 };
+
+    if (UART_CHANNEL_COUNT > e_channel)
+    {
+        (void)sprintf(&sysfile[0], "/dev/ttyS%d", e_channel);
+        fd = open(sysfile, O_RDWR | O_NOCTTY);
+        if (0 > fd)
+        {
+            /* do nothing */
+        }
+        else
+        {
+            poll_fd.fd      = fd;
+            poll_fd.events  = POLLIN;
+            
+            do
+            {
+                pollrc = poll(&poll_fd, 1, UART_READ_TIMEOUT);
+                if (0 < pollrc)
+                {
+                    rspLen += read(fd, &buffer[rspLen], (len-rspLen));
+                }
+            } while ((rspLen < len) && (pollrc));
+
+            if (0 > pollrc)
+            {
+                printf("read polling error: %d\n", pollrc);
+            }      
+            else
+            {                
+                if ((0 < rspLen) &&
+                    (NULL != pu8_data)
+                )
+                {
+#if 0                    
+                    for (uint8_t i = 0; i < rspLen; i++)
+                    {
+                        printf("<%02X> ", buffer[i]);
+                    }
+                    printf("\n");
+#endif
+
+                    memcpy(pu8_data, buffer, rspLen);
+                    r = rspLen;
+                }
+            }      
+        }
+
+        close(fd);
+    }
+
+    return r;
+}
+
+but in dunfell, no error like this
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: createEventLoop(): Creating event loop
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: blockSignals(): clocking signals
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: addSignalHandler(): adding signal handler
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: runEventLoop(): starting event loop
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 95E7 Received: C6FE
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 3AA8 Received: 08B9
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 63E9 Received: 3311
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: DF76 Received: A8CB
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 7815 Received: 08B9
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 2C55 Received: 08B9
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: C7A5 Received: 120D
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: FB23 Received: 08B9
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 7328 Received: 2475
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: B657 Received: 7E6B
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 69FB Received: A792
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: C1E0 Received: 76EE
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 80B4 Received: 1261
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 5670 Received: DA7F
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: D035 Received: A2B1
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 7A8C Received: B242
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 7F18 Received: 8AC8
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: F91F Received: 096F
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 3B79 Received: FCEB
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 3694 Received: CB94
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: AC87 Received: B492
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 1C1D Received: BB0B
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 46EE Received: 05DF
+Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: DC55 Received: C709
+
+I cant even read anything via modbus
+
+
+whole modbus-master.c
+/**
+ *  Copyright (c) 2023, ADVANCED ENERGY INDUSTRIES, INC.          
+ *  All Rights Reserved. Please see the license.txt file for full details 
+ *
+ *  @file           modbus-master.c
+ *  @brief          modbus master source file.
+ *  @author         g.acelajado@aei.com
+ */
+/*
+* import dependencies
+*/
+#include <stdio.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+#include <gpiod.h>
+#include <errno.h>
+
+/*
+* import modules
+*/
+#include "modbus-master.h"
+
+/* 
+* structs and constants 
+*/
+/* none */
+
+/* 
+* private variables 
+*/
+static int modbus_fd                    = -1;
+static struct gpiod_line_request *modbusRtuGpioLine;
+static struct gpiod_chip *gpioChip;
+static unsigned int modbusRtuGpioOffset;
+
+static uart_channel_et e_uart_channel   = 0; 
+static bool b_is_debug_mode             = false;
+
+/* 
+* private function prototypes 
+*/
+static int setRts(int isHigh);
+static int setRtsHigh(void);
+static int setRtsLow(void);
+
+/* 
+* objects 
+*/
+/* none */
+
+/* 
+* public function definitions 
+*/
+
+
+/* initialization */
+//TODO: accept argument whether to use SW or HW controlled RTS
+int initModbus(modbus_rtu_cfg_st *s_modbus_cfg)
+{
+    /* Setup RTS pin */
+    if (NULL != *s_modbus_cfg->s_rts_cfg.s_devchip)
+    {
+        gpioChip = gpiod_chip_open(s_modbus_cfg->s_rts_cfg.s_devchip);
+
+        if (!gpioChip)
+        {
+                printf("error opening gpio chip\n");
+                return -1;
+        }
+
+        modbusRtuGpioOffset = s_modbus_cfg->s_rts_cfg.u8_pin_number;
+
+        struct gpiod_line_settings *settings = gpiod_line_settings_new();
+        struct gpiod_line_config *line_cfg = gpiod_line_config_new();
+        struct gpiod_request_config *req_cfg = gpiod_request_config_new();
+
+        if (!settings || !line_cfg || !req_cfg)
+        {
+                printf("error creating gpiod structures\n");
+                return -1;
+        }
+
+        gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_OUTPUT);
+        gpiod_line_settings_set_output_value(settings, GPIOD_LINE_VALUE_ACTIVE);
+        gpiod_line_config_add_line_settings(line_cfg, &modbusRtuGpioOffset, 1, settings);
+        gpiod_request_config_set_consumer(req_cfg, "gpio");
+
+        modbusRtuGpioLine = gpiod_chip_request_lines(gpioChip, req_cfg, line_cfg);
+
+        gpiod_request_config_free(req_cfg);
+        gpiod_line_config_free(line_cfg);
+        gpiod_line_settings_free(settings);
+
+        if (!modbusRtuGpioLine)
+        {
+                printf("error setting RTS pin\n");
+                return -1;
+        }
+
+        //TODO: RTS active state
+    }
+
+    //TODO: rename to initSerial
+    if ( (modbus_fd = initUart(s_modbus_cfg->u8_channel,
+                               s_modbus_cfg->e_baudrate,
+                               s_modbus_cfg->e_number_of_bits,
+                               s_modbus_cfg->e_parity,
+                               s_modbus_cfg->e_stop_bits,
+                               MODBUS_MODE)
+         ) < 0 )
+	{
+		printf("Failed to create the uart context\n");
+		return -1;
+	}
+
+    uart_timeout_st timeouts    = { 0 };
+    timeouts.inter_byte         = s_modbus_cfg->u32_rtu_byte_interval;
+    timeouts.tx_offset          = s_modbus_cfg->u32_tx_interval_offset;
+    timeouts.inter_frame        = s_modbus_cfg->u32_rtu_frame_interval;   
+    (void)setUartTimeouts(timeouts);
+
+    e_uart_channel  = (uart_channel_et)s_modbus_cfg->u8_channel;
+
+    b_is_debug_mode = s_modbus_cfg->is_debug_mode;
+    
+    return 0;
+}
+
+int deinitModbus(void)
+{
+    if (NULL != gpioChip)
+    {
+        gpiod_line_request_release(modbusRtuGpioLine);
+        (void)gpiod_chip_close(gpioChip);
+    }
+
+    (void)flushModbusData();    
+    (void)deinitUart(e_uart_channel);
+
+    modbus_fd = -1;
+
+    return 0;
+}
+
+int readHoldingRegisters(modbus_frame_st *s_request, modbus_frame_st *s_response)
+{
+    int r                                               = -1;
+    uint8_t u8_rawRequest[MODBUS_RTU_MAX_DATA_SIZE]     = { 0 };
+    uint8_t u8_rawResponse[MODBUS_RTU_MAX_DATA_SIZE]    = { 0 };
+    uint8_t crcIndex                                    = 0;
+    uint8_t req_response_length                         = 0;
+
+    u8_rawRequest[MODBUS_REQ_ADDRESS_INDEX]             = s_request->u8_address;
+    u8_rawRequest[MODBUS_REQ_FUNCTION_CODE_INDEX]       = s_request->u8_function_code;
+    memcpy((void *)&u8_rawRequest[MODBUS_REQ_DATA_START_INDEX], (void *)&s_request->u8_data[0], s_request->u8_data_length);
+
+    req_response_length = (((u8_rawRequest[MODBUS_REQ_READ_HOLDING_REGISTERS_NO_OF_REGISTERS_HI_INDEX] << 8) | u8_rawRequest[MODBUS_REQ_READ_HOLDING_REGISTERS_NO_OF_REGISTERS_LO_INDEX]) << 1);
+    
+    r = sendModbusRawRequest(&u8_rawRequest[0], (s_request->u8_data_length + 2),
+                             &u8_rawResponse[0], (req_response_length + 4));
+    
+    if (r)
+    {
+        s_response->u8_address          = u8_rawResponse[MODBUS_RSP_ADDRESS_INDEX];
+        s_response->u8_function_code    = u8_rawResponse[MODBUS_RSP_FUNCTION_CODE_INDEX];
+        s_response->u8_data_length      = u8_rawResponse[MODBUS_RSP_BYTE_COUNT_INDEX];
+        memcpy((void *)&s_response->u8_data[0], (void *)&u8_rawResponse[MODBUS_RSP_DATA_START_INDEX], s_response->u8_data_length);
+
+        crcIndex = (MODBUS_RSP_BYTE_COUNT_INDEX + s_response->u8_data_length + 1);
+        s_response->u16_crc              = ((uint16_t)u8_rawResponse[crcIndex] & 0xFF);
+        s_response->u16_crc             |= ((uint16_t)u8_rawResponse[crcIndex+1] << 8);
+    }
+
+    return r;
+}
+
+int readFileRecord(modbus_frame_st *s_request, modbus_frame_st *s_response)
+{
+    int r                                               = -1;
+    uint8_t u8_rawRequest[MODBUS_RTU_MAX_DATA_SIZE]     = { 0 };
+    uint8_t u8_rawResponse[MODBUS_RTU_MAX_DATA_SIZE]    = { 0 };
+    uint8_t crcIndex                                    = 0;
+    uint8_t req_response_length                         = 0;
+
+    u8_rawRequest[MODBUS_REQ_ADDRESS_INDEX]             = s_request->u8_address;
+    u8_rawRequest[MODBUS_REQ_FUNCTION_CODE_INDEX]       = s_request->u8_function_code;
+    memcpy((void *)&u8_rawRequest[MODBUS_REQ_DATA_START_INDEX], (void *)&s_request->u8_data[0], s_request->u8_data_length); 
+    uint16_t rec_len    = (uint16_t)((u8_rawRequest[MODBUS_REQ_READ_FILE_RECORD_LENGTH_HI_INDEX] << 8) | u8_rawRequest[MODBUS_REQ_READ_FILE_RECORD_LENGTH_LO_INDEX]);
+
+    req_response_length = (1 + (rec_len*2));
+    
+    r = sendModbusRawRequest(&u8_rawRequest[0], (s_request->u8_data_length + 2),
+                             &u8_rawResponse[0], (req_response_length + 4));
+    
+    if (r)
+    {
+        s_response->u8_address          = u8_rawResponse[MODBUS_RSP_ADDRESS_INDEX];
+        s_response->u8_function_code    = u8_rawResponse[MODBUS_RSP_FUNCTION_CODE_INDEX];
+        s_response->u8_data_length      = u8_rawResponse[MODBUS_RSP_READ_FILE_RECORD_DATA_LENGTH_INDEX];
+        memcpy((void *)&s_response->u8_data[0], (void *)&u8_rawResponse[MODBUS_RSP_READ_FILE_RECORD_DATA_START_INDEX], s_response->u8_data_length);
+
+        crcIndex = (MODBUS_RSP_BYTE_COUNT_INDEX + s_response->u8_data_length + 1);
+        s_response->u16_crc              = ((uint16_t)u8_rawResponse[crcIndex] & 0xFF);
+        s_response->u16_crc             |= ((uint16_t)u8_rawResponse[crcIndex+1] << 8);
+    }
+
+    return r;
+}
+
+
+
+int writeSingleRegister(modbus_frame_st *s_request, modbus_frame_st *s_response)
+{
+    int r                                               = -1;
+    uint8_t u8_rawRequest[MODBUS_RTU_MAX_DATA_SIZE]     = { 0 };
+    uint8_t u8_rawResponse[MODBUS_RTU_MAX_DATA_SIZE]    = { 0 };
+    uint8_t crcIndex                                    = 0;
+    uint8_t req_response_length                         = 0;
+
+    u8_rawRequest[MODBUS_REQ_ADDRESS_INDEX]             = s_request->u8_address;
+    u8_rawRequest[MODBUS_REQ_FUNCTION_CODE_INDEX]       = s_request->u8_function_code;
+    memcpy((void *)&u8_rawRequest[MODBUS_REQ_DATA_START_INDEX], (void *)&s_request->u8_data[0], s_request->u8_data_length);
+
+    req_response_length = MODBUS_RSP_WRITE_SINGLE_REGISTER_BYTE_COUNT;
+    
+    r = sendModbusRawRequest(&u8_rawRequest[0], (s_request->u8_data_length + 2),
+                             &u8_rawResponse[0], (req_response_length + 4));
+    
+    if (r)
+    {
+        s_response->u8_address          = u8_rawResponse[MODBUS_RSP_ADDRESS_INDEX];
+        s_response->u8_function_code    = u8_rawResponse[MODBUS_RSP_FUNCTION_CODE_INDEX];
+        s_response->u8_data_length      = MODBUS_RSP_WRITE_SINGLE_REGISTER_BYTE_COUNT; // + Register Address
+        memcpy((void *)&s_response->u8_data[0], (void *)&u8_rawResponse[MODBUS_RSP_WRITE_SINGLE_REGISTER_ADDRESS_HI_INDEX], s_response->u8_data_length);
+
+        crcIndex = (MODBUS_RSP_WRITE_SINGLE_REGISTER_ADDRESS_HI_INDEX + s_response->u8_data_length);
+        s_response->u16_crc              = ((uint16_t)u8_rawResponse[crcIndex] & 0xFF);
+        s_response->u16_crc             |= ((uint16_t)u8_rawResponse[crcIndex+1] << 8);
+    }
+
+    return r;
+}
+
+int sendModbusRawRequest(uint8_t *pu8_reqData, size_t sz_reqLen,
+                        uint8_t *pu8_rspData, size_t sz_rspLen)
+{
+    int r                                               = -1;
+    uint8_t u8_rawRequest[MODBUS_RTU_MAX_DATA_SIZE]     = { 0 };
+    uint8_t u8_rawResponse[MODBUS_RTU_MAX_DATA_SIZE]    = { 0 };
+    uint16_t crc16      = 0xFFFF;
+    uint16_t rcvCrc16   = 0xFFFF;
+
+    if (NULL == pu8_reqData)
+    {
+        return -1;
+    }
+
+    memcpy((void *)&u8_rawRequest[0], pu8_reqData, sz_reqLen);
+    crc16 = computeModbusCrc16(crc16, &u8_rawRequest[0], sz_reqLen);
+    u8_rawRequest[sz_reqLen]     = (crc16 & 0xFF);
+    u8_rawRequest[sz_reqLen + 1] = ((crc16 >> 8) & 0xFF);
+
+    int reqLen = writeUartBlock(e_uart_channel, &u8_rawRequest[0], (sz_reqLen + MODBUS_CRC_BYTE_COUNT), &setRts);
+
+    if (true == b_is_debug_mode)
+    {
+        fprintf(stdout, "TX: \n");
+        for (uint8_t i = 0; i < reqLen; i++)
+        {
+            fprintf(stdout, "<%02X> ", u8_rawRequest[i]);
+        }
+        fprintf(stdout, "\n\n");
+    }
+
+    int rspLen = readUartBlock(e_uart_channel, &u8_rawResponse[0], (sz_rspLen + MODBUS_CRC_BYTE_COUNT));
+
+    if (true == b_is_debug_mode)
+    {         
+        fprintf(stdout, "RX: \n");      
+        for (uint8_t i = 0; i < rspLen; i++)
+        {
+            fprintf(stdout, "<%02X> ", u8_rawResponse[i]);
+        }
+        fprintf(stdout, "\n\n");
+    }
+
+    if (1 < rspLen)
+    {
+        crc16 = 0xFFFF;
+        crc16 = computeModbusCrc16(crc16, &u8_rawResponse[0], rspLen-2);
+        rcvCrc16      = (u8_rawResponse[rspLen - 2] & 0xFF);
+        rcvCrc16     |= ((uint16_t)u8_rawResponse[rspLen - 1] << 8);
+
+        if (rcvCrc16 != crc16)
+        {
+            printf("Wrong CRC! Computed: %04X Received: %04X\n", crc16, rcvCrc16);
+        }
+        else
+        {
+            if (u8_rawResponse[MODBUS_REQ_FUNCTION_CODE_INDEX] & 0x80)
+            {
+                printf("Error Exception: %02X\n", u8_rawResponse[MODBUS_REQ_FUNCTION_CODE_INDEX]);
+            }
+
+            if ((NULL != pu8_rspData)   &&
+                (0 < rspLen)
+            )
+            {
+                memcpy(pu8_rspData, &u8_rawResponse[0], rspLen);
+                r = rspLen;
+            }
+        }
+    }
+
+    return r;
+}
+
+int flushModbusData(void)
+{
+    int r = -1;
+
+    r = flushUartData(e_uart_channel);
+
+    return r;
+}
+
+uint16_t computeModbusCrc16(uint16_t u16_initialCrc, uint8_t *pu8_data, size_t len)
+{
+    uint16_t crc16;    
+    uint16_t x, y, z;
+
+    crc16 = u16_initialCrc;
+    for (uint8_t i = 0; i < len; i++)
+    {
+        x = (crc16 ^ pu8_data[i]);
+        x &= 0xFF;
+
+        y  = (x >> 4);
+        y ^= x;
+
+        y ^= (y >> 2);
+        y ^= (y >> 1);
+        y &= 1;
+
+        z  = (y << 8);
+        z |= x;
+
+        crc16 = (crc16 >> 8) ^ (z << 6) ^ (z << 7) ^ (z >> 8);
+    }
+
+    crc16 &= 0xFFFF;
+
+    return crc16;
+}
+
+/* periodic loop */
+/* none */
+
+/* 
+* private function definitions 
+*/
+
+static int setRts(int isHigh)
+{
+    int r = -1;
+
+    if (0 < isHigh)
+    {
+        r = setRtsHigh();
+    }
+    else
+    {
+        r = setRtsLow();
+    }
+
+    return r;
+}
+
+static int setRtsHigh(void)
+{
+    int r = -1;
+
+    if (NULL != modbusRtuGpioLine)
+    {
+        r = gpiod_line_request_set_value(modbusRtuGpioLine, modbusRtuGpioOffset, GPIOD_LINE_VALUE_ACTIVE);
+    }    
+
+    return r;
+}
+
+static int setRtsLow(void)
+{
+    int r = -1;
+    
+    if (NULL != modbusRtuGpioLine)
+    {
+        r = gpiod_line_request_set_value(modbusRtuGpioLine, modbusRtuGpioOffset, GPIOD_LINE_VALUE_INACTIVE);
+    }    
+
+    return r;
+}
+
+take note, same code with dunfell, I just modify the libgpiod imlpemenation due to version upgrade
