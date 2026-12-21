@@ -1,0 +1,3593 @@
+
+### uname -r
+5.4.62-e6f142f15ae115e9077b7adb49399671c499561c
+
+### i2cdetect -l
+i2c-15	i2c       	1e78a800.i2c-bus                	I2C adapter
+i2c-8	i2c       	1e78a480.i2c-bus                	I2C adapter
+i2c-6	i2c       	1e78a380.i2c-bus                	I2C adapter
+i2c-4	i2c       	1e78a280.i2c-bus                	I2C adapter
+i2c-10	i2c       	1e78a580.i2c-bus                	I2C adapter
+i2c-7	i2c       	1e78a400.i2c-bus                	I2C adapter
+i2c-5	i2c       	1e78a300.i2c-bus                	I2C adapter
+
+### i2cdetect -y -r 15
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:          -- -- -- -- -- -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+50: UU -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+70: -- -- -- -- -- -- -- --                         
+
+### i2ctransfer -f -y 15 w2@0x50 0x00 0x00 r1
+0x50
+
+### readlink -f /sys/bus/i2c/devices/i2c-15/of_node
+/sys/firmware/devicetree/base/ahb/apb/bus@1e78a000/i2c-bus@800
+
+### readlink -f /sys/bus/i2c/devices/15-0050/of_node
+/sys/firmware/devicetree/base/ahb/apb/bus@1e78a000/i2c-bus@800/eeprom@50
+
+### echo 15-0050 > /sys/bus/i2c/drivers/at24/bind
+
+### grep i2c-15 /sys/kernel/debug/tracing/trace
+              sh-27890 [000] .n..  9889.321283: i2c_write: i2c-15 #0 a=050 f=0000 l=2 [00-00]
+              sh-27890 [000] .n..  9889.321293: i2c_read: i2c-15 #1 a=050 f=0001 l=1
+              sh-27890 [000] ....  9889.325082: i2c_reply: i2c-15 #1 a=050 f=0001 l=1 [50]
+              sh-27890 [000] ....  9889.325091: i2c_result: i2c-15 n=2 ret=2
+
+### cat /sys/kernel/debug/pinctrl/*/pinmux-pins | grep -i i2c
+pin 0 (M24): device 1e78a580.i2c-bus function I2C11 group I2C11
+pin 1 (M25): device 1e78a580.i2c-bus function I2C11 group I2C11
+pin 62 (C17): device 1e78a800.i2c-bus function I2C16 group I2C16
+pin 63 (E18): device 1e78a800.i2c-bus function I2C16 group I2C16
+pin 80 (A11): device 1e78a280.i2c-bus function I2C5 group I2C5
+pin 81 (C11): device 1e78a280.i2c-bus function I2C5 group I2C5
+pin 82 (D12): device 1e78a300.i2c-bus function I2C6 group I2C6
+pin 83 (E13): device 1e78a300.i2c-bus function I2C6 group I2C6
+pin 84 (D11): device 1e78a380.i2c-bus function I2C7 group I2C7
+pin 85 (E11): device 1e78a380.i2c-bus function I2C7 group I2C7
+pin 86 (F13): device 1e78a400.i2c-bus function I2C8 group I2C8
+pin 87 (E12): device 1e78a400.i2c-bus function I2C8 group I2C8
+pin 88 (D15): device 1e78a480.i2c-bus function I2C9 group I2C9
+pin 89 (A14): device 1e78a480.i2c-bus function I2C9 group I2C9
+pin 185 (AA9): device 1e631000.spi function SPI2CS1 group SPI2CS1
+pin 186 (AC9): device 1e631000.spi function SPI2CS2 group SPI2CS2
+
+### cat /sys/kernel/debug/gpio
+gpiochip1: GPIOs 780-815, parent: platform/1e780800.gpio, 1e780800.gpio:
+
+gpiochip0: GPIOs 816-1023, parent: platform/1e780000.gpio, 1e780000.gpio:
+ gpio-825 (                    |gpio                ) out hi 
+ gpio-826 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-829 (                    |gpio                ) out hi 
+ gpio-834 (                    |gpio                ) out hi 
+ gpio-837 (                    |fault               ) out hi 
+ gpio-839 (                    |gpio                ) out hi 
+ gpio-840 (                    |gpio                ) out hi 
+ gpio-842 (                    |gpio                ) out hi 
+ gpio-843 (                    |gpio                ) out hi 
+ gpio-856 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-857 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-860 (                    |power               ) out hi 
+ gpio-863 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-864 (                    |gpio                ) out hi 
+ gpio-865 (                    |gpio                ) out hi 
+ gpio-867 (                    |gpio                ) out hi 
+ gpio-868 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-869 (                    |gpio                ) out hi 
+ gpio-870 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-871 (                    |gpio                ) out hi 
+ gpio-872 (                    |gpio_monitor        ) in  hi IRQ 
+ gpio-873 (                    |gpio                ) out lo 
+ gpio-874 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-875 (                    |gpio                ) out lo 
+ gpio-877 (                    |gpio                ) out lo 
+ gpio-888 (                    |gpio                ) out hi 
+ gpio-891 (                    |gpio                ) out hi 
+ gpio-894 (                    |gpio                ) out hi 
+ gpio-895 (                    |gpio_monitor        ) in  hi IRQ 
+ gpio-917 (                    |gpio                ) out lo 
+ gpio-922 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-923 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-924 (                    |gpio_monitor        ) in  hi IRQ 
+ gpio-948 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-952 (                    |gpio                ) out hi 
+ gpio-953 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-954 (                    |gpio                ) out hi 
+ gpio-955 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-956 (                    |gpio_monitor        ) in  hi IRQ 
+ gpio-957 (                    |gpio_monitor        ) in  lo IRQ 
+ gpio-958 (                    |gpio                ) out hi 
+ gpio-959 (                    |gpio                ) out lo 
+ gpio-964 (                    |gpio_monitor        ) in  lo IRQ 
+
+### dmesg | grep -iE 'i2c|at24|pinctrl|regulator'
+[    0.019496] pinctrl core: initialized pinctrl subsystem
+[    0.032362] i2cg - base_clk0 : 1000000
+[    0.032409] i2cg - base_clk1 : 4000000
+[    0.032421] i2cg - base_clk2 : 10000000
+[    0.032433] i2cg - base_clk3 : 40000000
+[    0.032446] i2c global registered
+[    0.184680] aspeed-uart 1e783000.serial: could not find pinctrl rs485!
+[    0.185348] aspeed-uart 1e784000.serial: failed to get pinctrl handle
+[    0.186047] aspeed-uart 1e78d000.serial: could not find pinctrl rs485!
+[    0.186696] aspeed-uart 1e78e000.serial: could not find pinctrl rs485!
+[    1.426911] aspeed-g6-pinctrl 1e6e2000.syscon:pinctrl: pin A4 already requested by 1e6a1000.usb; cannot claim for 1e6a0000.usb-vhub
+[    1.440214] aspeed-g6-pinctrl 1e6e2000.syscon:pinctrl: pin-252 (1e6a0000.usb-vhub) status -22
+[    1.449796] aspeed-g6-pinctrl 1e6e2000.syscon:pinctrl: could not request pin 252 (A4) from group USBA  on device aspeed-g6-pinctrl
+[    1.492003] i2c /dev entries driver
+[    1.497278] i2c_new_aspeed 1e78a280.i2c-bus: NEW-I2C: i2c-bus [4]: adapter [100 khz] mode [2]
+[    1.507833] i2c_new_aspeed 1e78a300.i2c-bus: NEW-I2C: i2c-bus [5]: adapter [100 khz] mode [2]
+[    1.518805] i2c_new_aspeed 1e78a380.i2c-bus: NEW-I2C: i2c-bus [6]: adapter [100 khz] mode [2]
+[    1.529350] i2c_new_aspeed 1e78a400.i2c-bus: NEW-I2C: i2c-bus [7]: adapter [100 khz] mode [2]
+[    1.539960] i2c_new_aspeed 1e78a480.i2c-bus: NEW-I2C: i2c-bus [8]: adapter [100 khz] mode [2]
+[    2.579257] i2c_new_aspeed 1e78a580.i2c-bus: NEW-I2C: i2c-bus [10]: adapter [100 khz] mode [2]
+[    2.590050] i2c_new_aspeed 1e78a800.i2c-bus: NEW-I2C: i2c-bus [15]: adapter [100 khz] mode [2]
+[    5.831662] at24 10-0052: 8192 byte 24c64 EEPROM, writable, 16 bytes/write
+[    5.846352] at24 15-0050: 16384 byte 24c128 EEPROM, writable, 16 bytes/write
+[ 9889.325156] at24 15-0050: 16384 byte 24c128 EEPROM, writable, 16 bytes/write
+
+### dtc -I fs -O dts /proc/device-tree
+<stdout>: Warning (unit_address_vs_reg): /ahb/apb/syscon@1e6e2000/interrupt-controller@0: node has a unit name, but no reg property
+<stdout>: Warning (unit_address_vs_reg): /ahb/apb/syscon@1e6e2000/interrupt-controller@1: node has a unit name, but no reg property
+<stdout>: Warning (unit_address_vs_reg): /ahb/apb/bus@1e78a000/i2c-bus@280/pca9633: node has a reg or ranges property, but no unit name
+<stdout>: Warning (unit_address_vs_reg): /ahb/apb/bus@1e78a000/i2c-bus@480/pca9633: node has a reg or ranges property, but no unit name
+<stdout>: Warning (pci_device_reg): /ahb/apb/pcie@1e6ed200/legacy-interrupt-controller: missing PCI reg property
+<stdout>: Warning (simple_bus_reg): /ahb/secondary-service-processor: missing or empty reg/ranges property
+<stdout>: Warning (simple_bus_reg): /ahb/apb/pcie-lpc@1e789000: simple-bus unit address format error, expected "1e789800"
+<stdout>: Warning (simple_bus_reg): /ahb/apb/bus@1e7a0000/i3cg@00: simple-bus unit address format error, expected "0"
+<stdout>: Warning (i2c_bus_reg): /ahb/apb/bus@1e78a000/i2c-bus@280/pca9633: I2C bus unit address format error, expected "62"
+<stdout>: Warning (i2c_bus_reg): /ahb/apb/bus@1e78a000/i2c-bus@480/pca9633: I2C bus unit address format error, expected "62"
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000: duplicate unit-address (also used in node /ahb/apb/pcie-lpc@1e789000)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/kcs1@0: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/kcs4@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/kcs1@0: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/kcs3@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/kcs4@0: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/kcs3@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/kcs1@0: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/kcs2@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/kcs4@0: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/kcs2@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/kcs3@0: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/kcs2@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/reset-controller@98: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/uart_routing@98)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/kcs1@0: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/lpc-pcc@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/kcs4@0: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/lpc-pcc@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/kcs3@0: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/lpc-pcc@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/kcs2@0: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/lpc-pcc@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/lpc@1e789000/lpc-ctrl@80: duplicate unit-address (also used in node /ahb/apb/lpc@1e789000/lpc-snoop@80)
+<stdout>: Warning (unique_unit_address): /ahb/apb/pcie-lpc@1e789000/pcie-kcs4@0: duplicate unit-address (also used in node /ahb/apb/pcie-lpc@1e789000/pcie-kcs3@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/pcie-lpc@1e789000/pcie-kcs4@0: duplicate unit-address (also used in node /ahb/apb/pcie-lpc@1e789000/pcie-kcs2@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/pcie-lpc@1e789000/pcie-kcs3@0: duplicate unit-address (also used in node /ahb/apb/pcie-lpc@1e789000/pcie-kcs2@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/pcie-lpc@1e789000/pcie-kcs4@0: duplicate unit-address (also used in node /ahb/apb/pcie-lpc@1e789000/pcie-kcs1@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/pcie-lpc@1e789000/pcie-kcs3@0: duplicate unit-address (also used in node /ahb/apb/pcie-lpc@1e789000/pcie-kcs1@0)
+<stdout>: Warning (unique_unit_address): /ahb/apb/pcie-lpc@1e789000/pcie-kcs2@0: duplicate unit-address (also used in node /ahb/apb/pcie-lpc@1e789000/pcie-kcs1@0)
+<stdout>: Warning (clocks_property): /timer:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/udc@1e6a2000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/ftgmac@1e670000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/usb@1e6b0000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/spi@1e631000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/ftgmac@1e680000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/spi@1e620000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/usb-vhub@1e6a0000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/ftgmac@1e690000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/spi@1e630000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/usb@1e6a1000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/ftgmac@1e660000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/usb@1e6a3000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a8000/i2c-global-regs@0:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a8000/i2c-bus@200:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a8000/i2c-bus@180:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a8000/i2c-bus@100:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a8000/i2c-bus@80:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e790600:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/xdma@1e6e7000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e78d000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/display@1e6e6000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/adc@1e6e9100:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e787000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/acry@1e6fa000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/espi@1e6ee000/espi-ctrl@0:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e784000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78b000/peci-bus@0:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78b000/peci-bus@0:clocks: cell 2 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e790200:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/fsi@1e79b100:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/lpc@1e789000/lpc-ctrl@80:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e790500:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/gpio@1e780000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e78f000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/jtag@1e6e4100:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/sgpiom@1e780600:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e788800:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/sdc@1e740000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/sdc@1e740000/sdhci@1e740100:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/sdc@1e740000/sdhci@1e740200:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/rvas@1e7c8000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/rvas@1e7c8000:clocks: cell 2 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/rvas@1e7c8000:clocks: cell 4 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/adc@1e6e9000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/timer@1e782000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e790100:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/fsi@1e79b000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e783000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@300:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@280:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@600:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@580:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-global-regs@0:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@200:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@180:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@500:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@480:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@800:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@780:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@100:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@80:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@400:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@380:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@700:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e78a000/i2c-bus@680:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/hace@1e6d0000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e790400:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a0000/i3c0@2000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a0000/i3c2@4000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a0000/i3c4@6000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a0000/i3c1@3000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a0000/i3c3@5000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/bus@1e7a0000/i3c5@7000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/jtag@1e6e4000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e790700:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/sgpiom@1e780500:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/sdc@1e750000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/sdc@1e750000/sdhci@1e750100:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/pwm_tach@1e610000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e78e000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/sgpios@1e780740:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e787800:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/hid@1e6e1000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e790000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/sgpios@1e780700:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e788000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/gpio@1e780800:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/serial@1e790300:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/video@1e700000:clocks: cell 0 is not a phandle reference
+<stdout>: Warning (clocks_property): /ahb/apb/video@1e700000:clocks: cell 2 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/mctp@1e6f9000:interrupts-extended: cell 0 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/xdma@1e6e7000:interrupts-extended: cell 0 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/xdma@1e6e7000:interrupts-extended: cell 4 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/mctp@1e6e8000:interrupts-extended: cell 0 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/mctp@1e6e8000:interrupts-extended: cell 4 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/espi@1e6ee000/espi-ctrl@0:interrupts-extended: cell 0 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/timer@1e782000:interrupts-extended: cell 0 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/timer@1e782000:interrupts-extended: cell 4 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/timer@1e782000:interrupts-extended: cell 8 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/timer@1e782000:interrupts-extended: cell 12 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/timer@1e782000:interrupts-extended: cell 16 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/timer@1e782000:interrupts-extended: cell 20 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/timer@1e782000:interrupts-extended: cell 24 is not a phandle reference
+<stdout>: Warning (interrupts_extended_property): /ahb/apb/timer@1e782000:interrupts-extended: cell 28 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 0 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 2 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 4 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 6 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 8 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 10 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 12 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 14 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 16 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 18 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 20 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 22 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 24 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 26 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 28 is not a phandle reference
+<stdout>: Warning (io_channels_property): /iio-hwmon:io-channels: cell 30 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/ftgmac@1e670000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/mdio@1e650010:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/mdio@1e650000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/ftgmac@1e680000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/ftgmac@1e690000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/ftgmac@1e660000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/mdio@1e650018:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/mdio@1e650008:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/mctp@1e6f9000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/xdma@1e6e7000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/xdma@1e6e7000:resets: cell 2 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/serial@1e78d000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/pcie_ep@1e6ed000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/mctp@1e6e8000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/display@1e6e6000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/display@1e6e6000:resets: cell 2 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/adc@1e6e9100:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/pcie@1e6ed200:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/espi@1e6ee000/espi-ctrl@0:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78b000/peci-bus@0:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/serial@1e78f000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/jtag@1e6e4100:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/rvas@1e7c8000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/rvas@1e7c8000:resets: cell 2 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/adc@1e6e9000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/serial@1e783000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@300:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@280:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@600:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@580:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-global-regs@0:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@200:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@180:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@500:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@480:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@800:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@780:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@100:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@80:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@400:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@380:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@700:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e78a000/i2c-bus@680:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/hace@1e6d0000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/h2x@1e770000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e7a0000/i3c0@2000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e7a0000/i3cg@00:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e7a0000/i3c2@4000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e7a0000/i3c4@6000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e7a0000/i3c1@3000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e7a0000/i3c3@5000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/bus@1e7a0000/i3c5@7000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/jtag@1e6e4000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/sdc@1e750000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/pwm_tach@1e610000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/serial@1e78e000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/hid@1e6e1000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (resets_property): /ahb/apb/video@1e700000:resets: cell 0 is not a phandle reference
+<stdout>: Warning (gpios_property): /leds/power:gpios: cell 0 is not a phandle reference
+<stdout>: Warning (gpios_property): /leds/fault:gpios: cell 0 is not a phandle reference
+<stdout>: Warning (gpios_property): /ahb/apb/sdc@1e740000/sdhci@1e740100:power-gpio: cell 0 is not a phandle reference
+<stdout>: Warning (gpios_property): /ahb/apb/sdc@1e740000/sdhci@1e740100:power-switch-gpio: cell 0 is not a phandle reference
+<stdout>: Warning (gpios_property): /ahb/apb/sdc@1e740000/sdhci@1e740200:power-gpio: cell 0 is not a phandle reference
+<stdout>: Warning (gpios_property): /ahb/apb/sdc@1e740000/sdhci@1e740200:power-switch-gpio: cell 0 is not a phandle reference
+/dts-v1/;
+
+/ {
+	compatible = "aspeed,ast2600";
+	model = "Artesyn Custom SOM";
+	interrupt-parent = <0x01>;
+	#address-cells = <0x01>;
+	#size-cells = <0x01>;
+
+	reserved-memory {
+		ranges;
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+
+		ssp_memory {
+			compatible = "shared-dma-pool";
+			alignment = <0x1000000>;
+			no-map;
+			size = <0x2000000>;
+			phandle = <0x04>;
+		};
+
+		rvas {
+			reusable;
+			compatible = "shared-dma-pool";
+			alignment = <0x1000000>;
+			size = <0x4000000>;
+		};
+
+		bmc_dev_memory {
+			compatible = "shared-dma-pool";
+			alignment = <0x100000>;
+			no-map;
+			size = <0x100000>;
+			phandle = <0x5c>;
+		};
+	};
+
+	sdram@1e6e0000 {
+		compatible = "aspeed,ast2600-sdram-edac\0syscon";
+		interrupts = <0x00 0x00 0x04>;
+		phandle = <0x1d>;
+		reg = <0x1e6e0000 0x174>;
+	};
+
+	iio-hwmon {
+		io-channels = <0x5d 0x00 0x5d 0x01 0x5d 0x02 0x5d 0x03 0x5d 0x04 0x5d 0x05 0x5d 0x06 0x5d 0x07 0x5e 0x00 0x5e 0x01 0x5e 0x02 0x5e 0x03 0x5e 0x04 0x5e 0x05 0x5e 0x06 0x5e 0x07>;
+		compatible = "iio-hwmon";
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		power {
+			gpios = <0x34 0x2c 0x00>;
+			color = <0x02>;
+			label = "power";
+			default-state = "on";
+		};
+
+		fault {
+			gpios = <0x34 0x15 0x00>;
+			color = <0x04>;
+			label = "fault";
+		};
+	};
+
+	aliases {
+		i2c3 = "/ahb/apb/bus@1e78a000/i2c-bus@200";
+		i2c10 = "/ahb/apb/bus@1e78a000/i2c-bus@580";
+		serial9 = "/ahb/apb/serial@1e790400";
+		spi2 = "/ahb/spi@1e631000";
+		serial15 = "/ahb/apb/serial@1e787800";
+		i2c1 = "/ahb/apb/bus@1e78a000/i2c-bus@100";
+		i3c4 = "/ahb/apb/bus@1e7a0000/i3c4@6000";
+		serial7 = "/ahb/apb/serial@1e790200";
+		spi0 = "/ahb/spi@1e620000";
+		serial13 = "/ahb/apb/serial@1e787000";
+		i3c2 = "/ahb/apb/bus@1e7a0000/i3c2@4000";
+		serial5 = "/ahb/apb/serial@1e790000";
+		i2c8 = "/ahb/apb/bus@1e78a000/i2c-bus@480";
+		serial11 = "/ahb/apb/serial@1e790600";
+		i2c15 = "/ahb/apb/bus@1e78a000/i2c-bus@800";
+		i3c0 = "/ahb/apb/bus@1e7a0000/i3c0@2000";
+		serial3 = "/ahb/apb/serial@1e78f000";
+		i2c6 = "/ahb/apb/bus@1e78a000/i2c-bus@380";
+		i2c13 = "/ahb/apb/bus@1e78a000/i2c-bus@700";
+		serial1 = "/ahb/apb/serial@1e78d000";
+		i2c4 = "/ahb/apb/bus@1e78a000/i2c-bus@280";
+		i2c11 = "/ahb/apb/bus@1e78a000/i2c-bus@600";
+		serial16 = "/ahb/apb/serial@1e788800";
+		i2c2 = "/ahb/apb/bus@1e78a000/i2c-bus@180";
+		i3c5 = "/ahb/apb/bus@1e7a0000/i3c5@7000";
+		serial8 = "/ahb/apb/serial@1e790300";
+		spi1 = "/ahb/spi@1e630000";
+		serial14 = "/ahb/apb/serial@1e788000";
+		i2c0 = "/ahb/apb/bus@1e78a000/i2c-bus@80";
+		i3c3 = "/ahb/apb/bus@1e7a0000/i3c3@5000";
+		serial6 = "/ahb/apb/serial@1e790100";
+		i2c9 = "/ahb/apb/bus@1e78a000/i2c-bus@500";
+		serial12 = "/ahb/apb/serial@1e790700";
+		mmc0 = "/ahb/apb/sdc@1e750000/sdhci@1e750100";
+		i3c1 = "/ahb/apb/bus@1e7a0000/i3c1@3000";
+		serial4 = "/ahb/apb/serial@1e784000";
+		i2c7 = "/ahb/apb/bus@1e78a000/i2c-bus@400";
+		serial10 = "/ahb/apb/serial@1e790500";
+		i2c14 = "/ahb/apb/bus@1e78a000/i2c-bus@780";
+		serial2 = "/ahb/apb/serial@1e78e000";
+		i2c5 = "/ahb/apb/bus@1e78a000/i2c-bus@300";
+		i2c12 = "/ahb/apb/bus@1e78a000/i2c-bus@680";
+		serial0 = "/ahb/apb/serial@1e783000";
+	};
+
+	chosen {
+		bootargs = "console=ttyS2,115200n8 root=/dev/mmcblk0p6 rootwait rw";
+	};
+
+	timer {
+		compatible = "arm,armv7-timer";
+		clocks = <0x02 0x2e>;
+		always-on;
+		interrupt-parent = <0x01>;
+		interrupts = <0x01 0x0d 0x308 0x01 0x0e 0x308 0x01 0x0b 0x308 0x01 0x0a 0x308>;
+		arm,cpu-registers-not-fw-configured;
+	};
+
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x80000000 0x40000000>;
+	};
+
+	ahb {
+		compatible = "simple-bus";
+		device_type = "soc";
+		ranges;
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+
+		udc@1e6a2000 {
+			compatible = "aspeed,ast2600-udc";
+			clocks = <0x02 0x0f>;
+			status = "disabled";
+			interrupts = <0x00 0x09 0x04>;
+			reg = <0x1e6a2000 0x300>;
+			pinctrl-0 = <0x17>;
+			pinctrl-names = "default";
+		};
+
+		ahbc@1e600000 {
+			compatible = "aspeed,aspeed-ahbc\0syscon";
+			phandle = <0x1b>;
+			reg = <0x1e600000 0x100>;
+		};
+
+		ftgmac@1e670000 {
+			compatible = "aspeed,ast2600-mac\0faraday,ftgmac100";
+			clocks = <0x02 0x14>;
+			resets = <0x02 0x34>;
+			status = "disabled";
+			#address-cells = <0x01>;
+			interrupts = <0x00 0x20 0x04>;
+			#size-cells = <0x00>;
+			reg = <0x1e670000 0x180>;
+		};
+
+		usb-phya@1e6a0800 {
+			compatible = "aspeed,ast2600-usb-phy";
+			ctrl = <0x00 0x0a>;
+			reg = <0x1e6a0800 0x10>;
+		};
+
+		sram@10000000 {
+			compatible = "mmio-sram";
+			reg = <0x10000000 0x16000>;
+		};
+
+		usb@1e6b0000 {
+			compatible = "aspeed,ast2600-uhci\0generic-uhci";
+			clocks = <0x02 0x0d>;
+			#ports = <0x02>;
+			status = "disabled";
+			interrupts = <0x00 0x0a 0x04>;
+			reg = <0x1e6b0000 0x100>;
+		};
+
+		sram@1a000000 {
+			compatible = "mmio-sram";
+			reg = <0x1a000000 0x2000>;
+		};
+
+		mdio@1e650010 {
+			compatible = "aspeed,ast2600-mdio";
+			resets = <0x02 0x23>;
+			status = "disabled";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+			reg = <0x1e650010 0x08>;
+			pinctrl-0 = <0x10>;
+			pinctrl-names = "default";
+		};
+
+		spi@1e631000 {
+			compatible = "aspeed,ast2600-spi";
+			clocks = <0x02 0x33>;
+			reg-names = "spi_ctrl_reg\0spi_mmap";
+			status = "okay";
+			#address-cells = <0x01>;
+			interrupts = <0x00 0x41 0x04>;
+			#size-cells = <0x00>;
+			reg = <0x1e631000 0xc4 0x50000000 0x10000000>;
+			pinctrl-0 = <0x0a 0x0b 0x0c 0x0d>;
+			num-cs = <0x03>;
+			pinctrl-names = "default";
+
+			flash@1 {
+				compatible = "jedec,spi-nor";
+				status = "disabled";
+				reg = <0x01>;
+				spi-max-frequency = <0x2faf080>;
+			};
+
+			flash@2 {
+				compatible = "jedec,spi-nor";
+				status = "disabled";
+				reg = <0x02>;
+				spi-max-frequency = <0x2faf080>;
+			};
+
+			flash@0 {
+				m25p,fast-read;
+				compatible = "mx66l1g45g\0m25p80\0jedec,spi-nor";
+				status = "okay";
+				spi-rx-bus-width = <0x04>;
+				label = "spi2:0";
+				reg = <0x00>;
+				spi-tx-bus-width = <0x01>;
+				spi-max-frequency = <0x2faf080>;
+			};
+		};
+
+		mdio@1e650000 {
+			compatible = "aspeed,ast2600-mdio";
+			resets = <0x02 0x23>;
+			status = "disabled";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+			reg = <0x1e650000 0x08>;
+			pinctrl-0 = <0x0e>;
+			pinctrl-names = "default";
+		};
+
+		secondary-service-processor {
+			compatible = "aspeed,ast2600-ssp";
+			aspeed,cvic = <0x03>;
+			#address-cells = <0x02>;
+			interrupts = <0x00 0xb6 0x04 0x00 0xb7 0x04 0x00 0xb8 0x04 0x00 0xb9 0x04 0x00 0xba 0x04 0x00 0xbb 0x04 0x00 0xbc 0x04 0x00 0xbd 0x04 0x00 0xbe 0x04 0x00 0xbf 0x04 0x00 0xc0 0x04 0x00 0xc1 0x04 0x00 0xc2 0x04 0x00 0xc3 0x04 0x00 0xc4 0x04>;
+			memory-region = <0x04>;
+			#size-cells = <0x00>;
+		};
+
+		ftgmac@1e680000 {
+			compatible = "aspeed,ast2600-mac\0faraday,ftgmac100";
+			clocks = <0x02 0x13>;
+			resets = <0x02 0x0c>;
+			status = "disabled";
+			#address-cells = <0x01>;
+			interrupts = <0x00 0x03 0x04>;
+			#size-cells = <0x00>;
+			reg = <0x1e680000 0x180>;
+		};
+
+		spi@1e620000 {
+			compatible = "aspeed,ast2600-fmc";
+			clocks = <0x02 0x33>;
+			reg-names = "spi_ctrl_reg\0spi_mmap";
+			status = "okay";
+			#address-cells = <0x01>;
+			interrupts = <0x00 0x27 0x04>;
+			#size-cells = <0x00>;
+			reg = <0x1e620000 0xc4 0x20000000 0x10000000>;
+			num-cs = <0x03>;
+
+			flash@1 {
+				m25p,fast-read;
+				compatible = "jedec,spi-nor";
+				status = "okay";
+				spi-rx-bus-width = <0x04>;
+				label = "fmc0:1";
+				reg = <0x01>;
+				spi-tx-bus-width = <0x01>;
+				spi-max-frequency = <0x2faf080>;
+
+				partitions {
+					compatible = "fixed-partitions";
+					#address-cells = <0x01>;
+					#size-cells = <0x01>;
+
+					u-boot@0 {
+						label = "u-boot-0:1";
+						reg = <0x00 0xe0000>;
+					};
+
+					u-boot-env@e0000 {
+						label = "u-boot-env-0:1";
+						reg = <0xe0000 0x10000>;
+					};
+				};
+			};
+
+			flash@2 {
+				compatible = "jedec,spi-nor";
+				status = "disabled";
+				reg = <0x02>;
+				spi-max-frequency = <0x2faf080>;
+			};
+
+			flash@0 {
+				m25p,fast-read;
+				compatible = "mx66l1g45g\0m25p80\0jedec,spi-nor";
+				status = "okay";
+				spi-rx-bus-width = <0x04>;
+				label = "fmc0:0";
+				reg = <0x00>;
+				spi-tx-bus-width = <0x01>;
+				spi-max-frequency = <0x2faf080>;
+
+				partitions {
+					compatible = "fixed-partitions";
+					#address-cells = <0x01>;
+					#size-cells = <0x01>;
+
+					u-boot@0 {
+						label = "u-boot-0:0";
+						reg = <0x00 0xe0000>;
+					};
+
+					u-boot-env@e0000 {
+						label = "u-boot-env-0:0";
+						reg = <0xe0000 0x10000>;
+					};
+				};
+			};
+		};
+
+		copro-interrupt-controller@1e6c0000 {
+			compatible = "aspeed,ast2600-cvic\0aspeed-cvic";
+			copro-sw-interrupts = <0x01>;
+			phandle = <0x03>;
+			valid-sources = <0xffffffff>;
+			reg = <0x1e6c0000 0x80>;
+		};
+
+		usb-vhub@1e6a0000 {
+			compatible = "aspeed,ast2600-usb-vhub";
+			clocks = <0x02 0x0e>;
+			status = "okay";
+			interrupts = <0x00 0x05 0x04>;
+			reg = <0x1e6a0000 0x350>;
+			pinctrl-0 = <0x16>;
+			pinctrl-names = "default";
+		};
+
+		ftgmac@1e690000 {
+			phy-handle = <0x12>;
+			compatible = "aspeed,ast2600-mac\0faraday,ftgmac100";
+			clocks = <0x02 0x15>;
+			resets = <0x02 0x35>;
+			status = "okay";
+			#address-cells = <0x01>;
+			interrupts = <0x00 0x21 0x04>;
+			#size-cells = <0x00>;
+			reg = <0x1e690000 0x180>;
+			phy-mode = "rgmii";
+			pinctrl-0 = <0x13>;
+			pinctrl-names = "default";
+		};
+
+		spi@1e630000 {
+			compatible = "aspeed,ast2600-spi";
+			clocks = <0x02 0x33>;
+			reg-names = "spi_ctrl_reg\0spi_mmap";
+			status = "okay";
+			#address-cells = <0x01>;
+			interrupts = <0x00 0x41 0x04>;
+			#size-cells = <0x00>;
+			reg = <0x1e630000 0xc4 0x30000000 0x10000000>;
+			pinctrl-0 = <0x05 0x06 0x07 0x08 0x09>;
+			num-cs = <0x02>;
+			pinctrl-names = "default";
+
+			flash@1 {
+				compatible = "jedec,spi-nor";
+				status = "disabled";
+				reg = <0x01>;
+				spi-max-frequency = <0x2faf080>;
+			};
+
+			flash@0 {
+				m25p,fast-read;
+				compatible = "mx66l1g45g\0m25p80\0jedec,spi-nor";
+				status = "okay";
+				spi-rx-bus-width = <0x04>;
+				label = "spi1:0";
+				reg = <0x00>;
+				spi-tx-bus-width = <0x01>;
+				spi-max-frequency = <0x2faf080>;
+			};
+		};
+
+		usb@1e6a1000 {
+			compatible = "aspeed,ast2600-ehci\0generic-ehci";
+			clocks = <0x02 0x0e>;
+			status = "okay";
+			interrupts = <0x00 0x05 0x04>;
+			reg = <0x1e6a1000 0x100>;
+			pinctrl-0 = <0x14>;
+			pinctrl-names = "default";
+		};
+
+		usb-phyb@1e6a2800 {
+			compatible = "aspeed,ast2600-usb-phy";
+			ctrl = <0x00 0x08>;
+			reg = <0x1e6a2800 0x10>;
+		};
+
+		interrupt-controller@40461000 {
+			compatible = "arm,cortex-a7-gic";
+			#interrupt-cells = <0x03>;
+			interrupt-parent = <0x01>;
+			interrupts = <0x01 0x09 0x304>;
+			phandle = <0x01>;
+			reg = <0x40461000 0x1000 0x40462000 0x1000 0x40464000 0x2000 0x40466000 0x2000>;
+			interrupt-controller;
+		};
+
+		ftgmac@1e660000 {
+			compatible = "aspeed,ast2600-mac\0faraday,ftgmac100";
+			clocks = <0x02 0x12>;
+			resets = <0x02 0x0b>;
+			status = "disabled";
+			#address-cells = <0x01>;
+			interrupts = <0x00 0x02 0x04>;
+			#size-cells = <0x00>;
+			reg = <0x1e660000 0x180>;
+		};
+
+		mdio@1e650018 {
+			compatible = "aspeed,ast2600-mdio";
+			resets = <0x02 0x23>;
+			status = "okay";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+			reg = <0x1e650018 0x08>;
+			pinctrl-0 = <0x11>;
+			pinctrl-names = "default";
+
+			ethernet-phy@0 {
+				compatible = "ethernet-phy-ieee802.3-c22";
+				phandle = <0x12>;
+				reg = <0x00>;
+			};
+		};
+
+		mdio@1e650008 {
+			compatible = "aspeed,ast2600-mdio";
+			resets = <0x02 0x23>;
+			status = "disabled";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+			reg = <0x1e650008 0x08>;
+			pinctrl-0 = <0x0f>;
+			pinctrl-names = "default";
+		};
+
+		usb@1e6a3000 {
+			compatible = "aspeed,ast2600-ehci\0generic-ehci";
+			clocks = <0x02 0x0f>;
+			status = "okay";
+			interrupts = <0x00 0x09 0x04>;
+			reg = <0x1e6a3000 0x100>;
+			pinctrl-0 = <0x15>;
+			pinctrl-names = "default";
+		};
+
+		apb {
+			compatible = "simple-bus";
+			ranges;
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+
+			syscon@1e6e2000 {
+				uart-clk-source = <0x00>;
+				compatible = "aspeed,aspeed-scu\0aspeed,ast2600-scu\0syscon\0simple-mfd";
+				#reset-cells = <0x01>;
+				ranges = <0x00 0x1e6e2000 0x1000>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				#clock-cells = <0x01>;
+				phandle = <0x02>;
+				mac3-clk-delay = <0x0a 0x04 0x08 0x04 0x08 0x04>;
+				reg = <0x1e6e2000 0x1000>;
+
+				interrupt-controller@0 {
+					compatible = "aspeed,ast2600-scu-ic0";
+					#interrupt-cells = <0x01>;
+					interrupts = <0x00 0x0c 0x04>;
+					phandle = <0x1c>;
+					interrupt-controller;
+				};
+
+				smp-memram@180 {
+					compatible = "aspeed,ast2600-smpmem";
+					reg = <0x180 0x40>;
+				};
+
+				interrupt-controller@1 {
+					compatible = "aspeed,ast2600-scu-ic1";
+					#interrupt-cells = <0x01>;
+					interrupts = <0x00 0x29 0x04>;
+					interrupt-controller;
+				};
+
+				pinctrl {
+					compatible = "aspeed,ast2600-pinctrl";
+					phandle = <0x2e>;
+
+					rgmii2_default {
+						groups = "RGMII2";
+						function = "RGMII2";
+					};
+
+					gpiu6_default {
+						groups = "GPIU6";
+						function = "GPIU6";
+					};
+
+					pwm15g0_default {
+						groups = "PWM15G0";
+						function = "PWM15";
+					};
+
+					i3c6_default {
+						phandle = <0x5b>;
+						groups = "I3C6";
+						function = "I3C6";
+					};
+
+					ndtr3_default {
+						groups = "NDTR3";
+						function = "NDTR3";
+					};
+
+					salt10g0_default {
+						groups = "SALT10G0";
+						function = "SALT10";
+					};
+
+					nrts2_default {
+						groups = "NRTS2";
+						function = "NRTS2";
+					};
+
+					tach8_default {
+						groups = "TACH8";
+						function = "TACH8";
+					};
+
+					maclink1_default {
+						groups = "MACLINK1";
+						function = "MACLINK1";
+					};
+
+					adc4_default {
+						phandle = <0x22>;
+						groups = "ADC4";
+						function = "ADC4";
+					};
+
+					i2c4_default {
+						phandle = <0x41>;
+						groups = "I2C4";
+						function = "I2C4";
+					};
+
+					ndsr1_default {
+						groups = "NDSR1";
+						function = "NDSR1";
+					};
+
+					vb_default {
+						groups = "VB";
+						function = "VB";
+					};
+
+					salt2_default {
+						groups = "SALT2";
+						function = "SALT2";
+					};
+
+					nri2_default {
+						groups = "NRI2";
+						function = "NRI2";
+					};
+
+					uart7_default {
+						phandle = <0x4f>;
+						groups = "UART7";
+						function = "UART7";
+					};
+
+					thru2_default {
+						groups = "THRU2";
+						function = "THRU2";
+					};
+
+					salt12g1_default {
+						groups = "SALT12G1";
+						function = "SALT12";
+					};
+
+					gpit4_default {
+						groups = "GPIT4";
+						function = "GPIT4";
+					};
+
+					pwm3_default {
+						groups = "PWM3";
+						function = "PWM3";
+					};
+
+					gpiu3_default {
+						groups = "GPIU3";
+						function = "GPIU3";
+					};
+
+					pwm10g0_default {
+						groups = "PWM10G0";
+						function = "PWM10";
+					};
+
+					uart13g1_default {
+						phandle = <0x55>;
+						groups = "UART13G1";
+						function = "UART13";
+					};
+
+					lhsirq_default {
+						groups = "LHSIRQ";
+						function = "LHSIRQ";
+					};
+
+					rxd3_default {
+						phandle = <0x3b>;
+						groups = "RXD3";
+						function = "RXD3";
+					};
+
+					i3c3_default {
+						groups = "I3C3";
+						function = "I3C3";
+					};
+
+					rmii3_default {
+						groups = "RMII3";
+						function = "RMII3";
+					};
+
+					wdtrst4_default {
+						groups = "WDTRST4";
+						function = "WDTRST4";
+					};
+
+					tach5_default {
+						groups = "TACH5";
+						function = "TACH5";
+					};
+
+					ncts3_default {
+						groups = "NCTS3";
+						function = "NCTS3";
+					};
+
+					adc15_default {
+						phandle = <0x2d>;
+						groups = "ADC15";
+						function = "ADC15";
+					};
+
+					vgavs_default {
+						groups = "VGAVS";
+						function = "VGAVS";
+					};
+
+					i2c15_default {
+						phandle = <0x4c>;
+						groups = "I2C15";
+						function = "I2C15";
+					};
+
+					adc1_default {
+						phandle = <0x1f>;
+						groups = "ADC1";
+						function = "ADC1";
+					};
+
+					i2c1_default {
+						phandle = <0x3e>;
+						groups = "I2C1";
+						function = "I2C1";
+					};
+
+					siopbi_default {
+						groups = "SIOPBI";
+						function = "SIOPBI";
+					};
+
+					uart10_default {
+						phandle = <0x52>;
+						groups = "UART10";
+						function = "UART10";
+					};
+
+					pwm12g1_default {
+						groups = "PWM12G1";
+						function = "PWM12";
+					};
+
+					salt13g0_default {
+						groups = "SALT13G0";
+						function = "SALT13";
+					};
+
+					ndcd2_default {
+						groups = "NDCD2";
+						function = "NDCD2";
+					};
+
+					gpit1_default {
+						groups = "GPIT1";
+						function = "GPIT1";
+					};
+
+					spi1_default {
+						phandle = <0x05>;
+						groups = "SPI1";
+						function = "SPI1";
+					};
+
+					pwm0_default {
+						groups = "PWM0";
+						function = "PWM0";
+					};
+
+					gpiu0_default {
+						groups = "GPIU0";
+						function = "GPIU0";
+					};
+
+					txd2_default {
+						phandle = <0x38>;
+						groups = "TXD2";
+						function = "TXD2";
+					};
+
+					wdtrst1_default {
+						groups = "WDTRST1";
+						function = "WDTRST1";
+					};
+
+					tach2_default {
+						groups = "TACH2";
+						function = "TACH2";
+					};
+
+					adc12_default {
+						phandle = <0x2a>;
+						groups = "ADC12";
+						function = "ADC12";
+					};
+
+					i2c12_default {
+						phandle = <0x49>;
+						groups = "I2C12";
+						function = "I2C12";
+					};
+
+					tach13_default {
+						groups = "TACH13";
+						function = "TACH13";
+					};
+
+					qspi1_default {
+						phandle = <0x09>;
+						groups = "QSPI1";
+						function = "SPI1";
+					};
+
+					salt15g1_default {
+						groups = "SALT15G1";
+						function = "SALT15";
+					};
+
+					adc8_default {
+						phandle = <0x26>;
+						groups = "ADC8";
+						function = "ADC8";
+					};
+
+					i2c8_default {
+						phandle = <0x45>;
+						groups = "I2C8";
+						function = "I2C8";
+					};
+
+					salt6_default {
+						groups = "SALT6";
+						function = "SALT6";
+					};
+
+					pwm13g0_default {
+						groups = "PWM13G0";
+						function = "PWM13";
+					};
+
+					usb11bhid_default {
+						phandle = <0x18>;
+						groups = "USBB";
+						function = "USB11BHID";
+					};
+
+					pwm9g1_default {
+						groups = "PWM9G1";
+						function = "PWM9";
+					};
+
+					lpcsmi_default {
+						groups = "LPCSMI";
+						function = "LPCSMI";
+					};
+
+					lpcpd_default {
+						groups = "LPCPD";
+						function = "LPCPD";
+					};
+
+					sgpm1_default {
+						phandle = <0x2f>;
+						groups = "SGPM1";
+						function = "SGPM1";
+					};
+
+					emmcg8_default {
+						groups = "EMMCG8";
+						function = "EMMC";
+					};
+
+					mdio4_default {
+						phandle = <0x11>;
+						groups = "MDIO4";
+						function = "MDIO4";
+					};
+
+					pcie1rc_default {
+						groups = "PCIERC1";
+						function = "PCIERC1";
+					};
+
+					pwm7_default {
+						groups = "PWM7";
+						function = "PWM7";
+					};
+
+					rgmii3_default {
+						groups = "RGMII3";
+						function = "RGMII3";
+					};
+
+					gpiu7_default {
+						groups = "GPIU7";
+						function = "GPIU7";
+					};
+
+					pwm15g1_default {
+						groups = "PWM15G1";
+						function = "PWM15";
+					};
+
+					salt16g0_default {
+						groups = "SALT16G0";
+						function = "SALT16";
+					};
+
+					ndtr4_default {
+						groups = "NDTR4";
+						function = "NDTR4";
+					};
+
+					salt10g1_default {
+						groups = "SALT10G1";
+						function = "SALT10";
+					};
+
+					nrts3_default {
+						groups = "NRTS3";
+						function = "NRTS3";
+					};
+
+					tach10_default {
+						groups = "TACH10";
+						function = "TACH10";
+					};
+
+					usb2ad_default {
+						phandle = <0x16>;
+						groups = "USBA";
+						function = "USB2AD";
+					};
+
+					tach9_default {
+						groups = "TACH9";
+						function = "TACH9";
+					};
+
+					lhpd_default {
+						groups = "LHPD";
+						function = "LHPD";
+					};
+
+					siopwreq_default {
+						groups = "SIOPWREQ";
+						function = "SIOPWREQ";
+					};
+
+					maclink2_default {
+						groups = "MACLINK2";
+						function = "MACLINK2";
+					};
+
+					adc5_default {
+						phandle = <0x23>;
+						groups = "ADC5";
+						function = "ADC5";
+					};
+
+					i2c5_default {
+						phandle = <0x42>;
+						groups = "I2C5";
+						function = "I2C5";
+					};
+
+					ndsr2_default {
+						groups = "NDSR2";
+						function = "NDSR2";
+					};
+
+					usb2adp_default {
+						groups = "USBA";
+						function = "USB2ADP";
+					};
+
+					salt3_default {
+						groups = "SALT3";
+						function = "SALT3";
+					};
+
+					sioonctrl_default {
+						groups = "SIOONCTRL";
+						function = "SIOONCTRL";
+					};
+
+					nri3_default {
+						groups = "NRI3";
+						function = "NRI3";
+					};
+
+					mdio1_default {
+						phandle = <0x0e>;
+						groups = "MDIO1";
+						function = "MDIO1";
+					};
+
+					uart8_default {
+						phandle = <0x50>;
+						groups = "UART8";
+						function = "UART8";
+					};
+
+					thru3_default {
+						groups = "THRU3";
+						function = "THRU3";
+					};
+
+					sios5_default {
+						groups = "SIOS5";
+						function = "SIOS5";
+					};
+
+					ssprstroot_default {
+						groups = "SSPRSTROOT";
+						function = "SSPRSTROOT";
+					};
+
+					gpit5_default {
+						groups = "GPIT5";
+						function = "GPIT5";
+					};
+
+					pwm4_default {
+						groups = "PWM4";
+						function = "PWM4";
+					};
+
+					sd1_default {
+						phandle = <0x35>;
+						groups = "SD1";
+						function = "SD1";
+					};
+
+					gpiu4_default {
+						groups = "GPIU4";
+						function = "GPIU4";
+					};
+
+					pwm10g1_default {
+						groups = "PWM10G1";
+						function = "PWM10";
+					};
+
+					salt11g0_default {
+						groups = "SALT11G0";
+						function = "SALT11";
+					};
+
+					rxd4_default {
+						phandle = <0x3d>;
+						groups = "RXD4";
+						function = "RXD4";
+					};
+
+					i3c4_default {
+						groups = "I3C4";
+						function = "I3C4";
+					};
+
+					ndtr1_default {
+						groups = "NDTR1";
+						function = "NDTR1";
+					};
+
+					rmii4_default {
+						groups = "RMII4";
+						function = "RMII4";
+					};
+
+					uart12g0_default {
+						groups = "UART12G0";
+						function = "UART12";
+					};
+
+					tach6_default {
+						groups = "TACH6";
+						function = "TACH6";
+					};
+
+					ncts4_default {
+						groups = "NCTS4";
+						function = "NCTS4";
+					};
+
+					i2c16_default {
+						phandle = <0x4d>;
+						groups = "I2C16";
+						function = "I2C16";
+					};
+
+					adc2_default {
+						phandle = <0x20>;
+						groups = "ADC2";
+						function = "ADC2";
+					};
+
+					i2c2_default {
+						phandle = <0x3f>;
+						groups = "I2C2";
+						function = "I2C2";
+					};
+
+					spi1abr_default {
+						phandle = <0x07>;
+						groups = "SPI1ABR";
+						function = "SPI1ABR";
+					};
+
+					uart11_default {
+						phandle = <0x53>;
+						groups = "UART11";
+						function = "UART11";
+					};
+
+					spi1cs1_default {
+						phandle = <0x06>;
+						groups = "SPI1CS1";
+						function = "SPI1CS1";
+					};
+
+					bmcint_default {
+						groups = "BMCINT";
+						function = "BMCINT";
+					};
+
+					espi_default {
+						groups = "ESPI";
+						function = "ESPI";
+					};
+
+					salt13g1_default {
+						groups = "SALT13G1";
+						function = "SALT13";
+					};
+
+					thru0_default {
+						groups = "THRU0";
+						function = "THRU0";
+					};
+
+					pwm11g0_default {
+						groups = "PWM11G0";
+						function = "PWM11";
+					};
+
+					ndcd3_default {
+						groups = "NDCD3";
+						function = "NDCD3";
+					};
+
+					gpit2_default {
+						groups = "GPIT2";
+						function = "GPIT2";
+					};
+
+					spi2_default {
+						phandle = <0x0a>;
+						groups = "SPI2";
+						function = "SPI2";
+					};
+
+					pwm1_default {
+						groups = "PWM1";
+						function = "PWM1";
+					};
+
+					gpiu1_default {
+						groups = "GPIU1";
+						function = "GPIU1";
+					};
+
+					hvi3c3_default {
+						groups = "HVI3C3";
+						function = "I3C3";
+					};
+
+					rxd1_default {
+						phandle = <0x33>;
+						groups = "RXD1";
+						function = "RXD1";
+					};
+
+					i3c1_default {
+						phandle = <0x58>;
+						groups = "I3C1";
+						function = "I3C1";
+					};
+
+					txd3_default {
+						phandle = <0x3a>;
+						groups = "TXD3";
+						function = "TXD3";
+					};
+
+					rmii1_default {
+						groups = "RMII1";
+						function = "RMII1";
+					};
+
+					wdtrst2_default {
+						groups = "WDTRST2";
+						function = "WDTRST2";
+					};
+
+					tach3_default {
+						groups = "TACH3";
+						function = "TACH3";
+					};
+
+					ncts1_default {
+						groups = "NCTS1";
+						function = "NCTS1";
+					};
+
+					adc13_default {
+						phandle = <0x2b>;
+						groups = "ADC13";
+						function = "ADC13";
+					};
+
+					i2c13_default {
+						phandle = <0x4a>;
+						groups = "I2C13";
+						function = "I2C13";
+					};
+
+					tach14_default {
+						groups = "TACH14";
+						function = "TACH14";
+					};
+
+					usb2ah_default {
+						phandle = <0x14>;
+						groups = "USBA";
+						function = "USB2AH";
+					};
+
+					qspi2_default {
+						phandle = <0x0d>;
+						groups = "QSPI2";
+						function = "SPI2";
+					};
+
+					pewake_default {
+						groups = "PEWAKE";
+						function = "PEWAKE";
+					};
+
+					adc9_default {
+						phandle = <0x27>;
+						groups = "ADC9";
+						function = "ADC9";
+					};
+
+					i2c9_default {
+						phandle = <0x46>;
+						groups = "I2C9";
+						function = "I2C9";
+					};
+
+					fsi1_default {
+						phandle = <0x56>;
+						groups = "FSI1";
+						function = "FSI1";
+					};
+
+					salt7_default {
+						groups = "SALT7";
+						function = "SALT7";
+					};
+
+					pwm13g1_default {
+						groups = "PWM13G1";
+						function = "PWM13";
+					};
+
+					salt14g0_default {
+						groups = "SALT14G0";
+						function = "SALT14";
+					};
+
+					sgpm2_default {
+						phandle = <0x30>;
+						groups = "SGPM2";
+						function = "SGPM2";
+					};
+
+					pwm8g0_default {
+						groups = "PWM8G0";
+						function = "PWM8";
+					};
+
+					salt9g0_default {
+						groups = "SALT9G0";
+						function = "SALT9";
+					};
+
+					lpchc_default {
+						groups = "LPCHC";
+						function = "LPCHC";
+					};
+
+					siosci_default {
+						groups = "SIOSCI";
+						function = "SIOSCI";
+					};
+
+					rgmii4_default {
+						phandle = <0x13>;
+						groups = "RGMII4";
+						function = "RGMII4";
+					};
+
+					espialt_default {
+						groups = "ESPIALT";
+						function = "ESPIALT";
+					};
+
+					salt16g1_default {
+						groups = "SALT16G1";
+						function = "SALT16";
+					};
+
+					tach0_default {
+						groups = "TACH0";
+						function = "TACH0";
+					};
+
+					adc10_default {
+						phandle = <0x28>;
+						groups = "ADC10";
+						function = "ADC10";
+					};
+
+					i2c10_default {
+						phandle = <0x47>;
+						groups = "I2C10";
+						function = "I2C10";
+					};
+
+					nrts4_default {
+						groups = "NRTS4";
+						function = "NRTS4";
+					};
+
+					tach11_default {
+						groups = "TACH11";
+						function = "TACH11";
+					};
+
+					pwm14g0_default {
+						groups = "PWM14G0";
+						function = "PWM14";
+					};
+
+					maclink3_default {
+						groups = "MACLINK3";
+						function = "MACLINK3";
+					};
+
+					usb2bd_default {
+						phandle = <0x17>;
+						groups = "USBB";
+						function = "USB2BD";
+					};
+
+					adc6_default {
+						phandle = <0x24>;
+						groups = "ADC6";
+						function = "ADC6";
+					};
+
+					i2c6_default {
+						phandle = <0x43>;
+						groups = "I2C6";
+						function = "I2C6";
+					};
+
+					ndsr3_default {
+						groups = "NDSR3";
+						function = "NDSR3";
+					};
+
+					salt4_default {
+						groups = "SALT4";
+						function = "SALT4";
+					};
+
+					spi2cs1_default {
+						phandle = <0x0b>;
+						groups = "SPI2CS1";
+						function = "SPI2CS1";
+					};
+
+					nri4_default {
+						groups = "NRI4";
+						function = "NRI4";
+					};
+
+					mdio2_default {
+						phandle = <0x0f>;
+						groups = "MDIO2";
+						function = "MDIO2";
+					};
+
+					uart9_default {
+						phandle = <0x51>;
+						groups = "UART9";
+						function = "UART9";
+					};
+
+					spi1wp_default {
+						phandle = <0x08>;
+						groups = "SPI1WP";
+						function = "SPI1WP";
+					};
+
+					gpit6_default {
+						groups = "GPIT6";
+						function = "GPIT6";
+					};
+
+					pwm5_default {
+						groups = "PWM5";
+						function = "PWM5";
+					};
+
+					sd2_default {
+						phandle = <0x36>;
+						groups = "SD2";
+						function = "SD2";
+					};
+
+					rgmii1_default {
+						groups = "RGMII1";
+						function = "RGMII1";
+					};
+
+					gpiu5_default {
+						groups = "GPIU5";
+						function = "GPIU5";
+					};
+
+					salt11g1_default {
+						groups = "SALT11G1";
+						function = "SALT11";
+					};
+
+					i3c5_default {
+						phandle = <0x5a>;
+						groups = "I3C5";
+						function = "I3C5";
+					};
+
+					ndtr2_default {
+						groups = "NDTR2";
+						function = "NDTR2";
+					};
+
+					emmc_default {
+						phandle = <0x37>;
+						groups = "EMMCG4";
+						function = "EMMC";
+					};
+
+					uart12g1_default {
+						phandle = <0x54>;
+						groups = "UART12G1";
+						function = "UART12";
+					};
+
+					nrts1_default {
+						groups = "NRTS1";
+						function = "NRTS1";
+					};
+
+					tach7_default {
+						groups = "TACH7";
+						function = "TACH7";
+					};
+
+					fwspi18_default {
+						groups = "FWSPI18";
+						function = "FWSPI18";
+					};
+
+					adc3_default {
+						phandle = <0x21>;
+						groups = "ADC3";
+						function = "ADC3";
+					};
+
+					i2c3_default {
+						phandle = <0x40>;
+						groups = "I2C3";
+						function = "I2C3";
+					};
+
+					salt1_default {
+						groups = "SALT1";
+						function = "SALT1";
+					};
+
+					lsirq_default {
+						groups = "LSIRQ";
+						function = "LSIRQ";
+					};
+
+					lpc_default {
+						groups = "LPC";
+						function = "LPC";
+					};
+
+					nri1_default {
+						groups = "NRI1";
+						function = "NRI1";
+					};
+
+					uart6_default {
+						phandle = <0x4e>;
+						groups = "UART6";
+						function = "UART6";
+					};
+
+					thru1_default {
+						groups = "THRU1";
+						function = "THRU1";
+					};
+
+					sios3_default {
+						groups = "SIOS3";
+						function = "SIOS3";
+					};
+
+					fwspiabr_default {
+						groups = "FWSPIABR";
+						function = "FWSPIABR";
+					};
+
+					pwm11g1_default {
+						groups = "PWM11G1";
+						function = "PWM11";
+					};
+
+					salt12g0_default {
+						groups = "SALT12G0";
+						function = "SALT12";
+					};
+
+					ndcd4_default {
+						groups = "NDCD4";
+						function = "NDCD4";
+					};
+
+					gpit3_default {
+						groups = "GPIT3";
+						function = "GPIT3";
+					};
+
+					pwm2_default {
+						groups = "PWM2";
+						function = "PWM2";
+					};
+
+					gpiu2_default {
+						groups = "GPIU2";
+						function = "GPIU2";
+					};
+
+					hvi3c4_default {
+						groups = "HVI3C4";
+						function = "I3C4";
+					};
+
+					uart13g0_default {
+						groups = "UART13G0";
+						function = "UART13";
+					};
+
+					fwqspid_default {
+						groups = "FWQSPI";
+						function = "FWQSPI";
+					};
+
+					oscclk_default {
+						groups = "OSCCLK";
+						function = "OSCCLK";
+					};
+
+					rxd2_default {
+						phandle = <0x39>;
+						groups = "RXD2";
+						function = "RXD2";
+					};
+
+					i3c2_default {
+						phandle = <0x59>;
+						groups = "I3C2";
+						function = "I3C2";
+					};
+
+					txd4_default {
+						phandle = <0x3c>;
+						groups = "TXD4";
+						function = "TXD4";
+					};
+
+					rmii2_default {
+						groups = "RMII2";
+						function = "RMII2";
+					};
+
+					wdtrst3_default {
+						groups = "WDTRST3";
+						function = "WDTRST3";
+					};
+
+					tach4_default {
+						groups = "TACH4";
+						function = "TACH4";
+					};
+
+					ncts2_default {
+						groups = "NCTS2";
+						function = "NCTS2";
+					};
+
+					adc14_default {
+						phandle = <0x2c>;
+						groups = "ADC14";
+						function = "ADC14";
+					};
+
+					i2c14_default {
+						phandle = <0x4b>;
+						groups = "I2C14";
+						function = "I2C14";
+					};
+
+					tach15_default {
+						groups = "TACH15";
+						function = "TACH15";
+					};
+
+					adc0_default {
+						phandle = <0x1e>;
+						groups = "ADC0";
+						function = "ADC0";
+					};
+
+					usb2bh_default {
+						phandle = <0x15>;
+						groups = "USBB";
+						function = "USB2BH";
+					};
+
+					fsi2_default {
+						phandle = <0x57>;
+						groups = "FSI2";
+						function = "FSI2";
+					};
+
+					salt8_default {
+						groups = "SALT8";
+						function = "SALT8";
+					};
+
+					salt14g1_default {
+						groups = "SALT14G1";
+						function = "SALT14";
+					};
+
+					pwm12g0_default {
+						groups = "PWM12G0";
+						function = "PWM12";
+					};
+
+					pwm8g1_default {
+						groups = "PWM8G1";
+						function = "PWM8";
+					};
+
+					salt9g1_default {
+						groups = "SALT9G1";
+						function = "SALT9";
+					};
+
+					ndcd1_default {
+						groups = "NDCD1";
+						function = "NDCD1";
+					};
+
+					gpit0_default {
+						groups = "GPIT0";
+						function = "GPIT0";
+					};
+
+					lpcpme_default {
+						groups = "LPCPME";
+						function = "LPCPME";
+					};
+
+					txd1_default {
+						phandle = <0x32>;
+						groups = "TXD1";
+						function = "TXD1";
+					};
+
+					tach1_default {
+						groups = "TACH1";
+						function = "TACH1";
+					};
+
+					adc11_default {
+						phandle = <0x29>;
+						groups = "ADC11";
+						function = "ADC11";
+					};
+
+					i2c11_default {
+						phandle = <0x48>;
+						groups = "I2C11";
+						function = "I2C11";
+					};
+
+					tach12_default {
+						groups = "TACH12";
+						function = "TACH12";
+					};
+
+					vgahs_default {
+						groups = "VGAHS";
+						function = "VGAHS";
+					};
+
+					pwm14g1_default {
+						groups = "PWM14G1";
+						function = "PWM14";
+					};
+
+					maclink4_default {
+						groups = "MACLINK4";
+						function = "MACLINK4";
+					};
+
+					salt15g0_default {
+						groups = "SALT15G0";
+						function = "SALT15";
+					};
+
+					jtagm_default {
+						phandle = <0x19>;
+						groups = "JTAGM";
+						function = "JTAGM";
+					};
+
+					adc7_default {
+						phandle = <0x25>;
+						groups = "ADC7";
+						function = "ADC7";
+					};
+
+					i2c7_default {
+						phandle = <0x44>;
+						groups = "I2C7";
+						function = "I2C7";
+					};
+
+					ndsr4_default {
+						groups = "NDSR4";
+						function = "NDSR4";
+					};
+
+					salt5_default {
+						groups = "SALT5";
+						function = "SALT5";
+					};
+
+					pwm9g0_default {
+						groups = "PWM9G0";
+						function = "PWM9";
+					};
+
+					siopbo_default {
+						groups = "SIOPBO";
+						function = "SIOPBO";
+					};
+
+					siopwrgd_default {
+						groups = "SIOPWRGD";
+						function = "SIOPWRGD";
+					};
+
+					spi2cs2_default {
+						phandle = <0x0c>;
+						groups = "SPI2CS2";
+						function = "SPI2CS2";
+					};
+
+					mdio3_default {
+						phandle = <0x10>;
+						groups = "MDIO3";
+						function = "MDIO3";
+					};
+
+					fwspiwp_default {
+						groups = "FWSPIWP";
+						function = "FWSPIWP";
+					};
+
+					gpit7_default {
+						groups = "GPIT7";
+						function = "GPIT7";
+					};
+
+					sgps1_default {
+						groups = "SGPS1";
+						function = "SGPS1";
+					};
+
+					pwm6_default {
+						groups = "PWM6";
+						function = "PWM6";
+					};
+				};
+			};
+
+			bus@1e7a8000 {
+				compatible = "simple-bus";
+				ranges = <0x00 0x1e7a8000 0x1000>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+
+				i2c-global-regs@0 {
+					compatible = "aspeed,ast2600-i2c-global\0syscon";
+					clocks = <0x02 0x35>;
+					status = "disabled";
+					reg = <0x00 0x20>;
+				};
+
+				i2c-bus@200 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x4e 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x200 0x80 0xc60 0x20>;
+					pinctrl-0 = <0x41>;
+					buff-mode;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@180 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x4d 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x180 0x80 0xc40 0x20>;
+					pinctrl-0 = <0x40>;
+					buff-mode;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@100 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x4c 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x100 0x80 0xc20 0x20>;
+					pinctrl-0 = <0x3f>;
+					buff-mode;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@80 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x4b 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x80 0x80 0xc00 0x20>;
+					pinctrl-0 = <0x3e>;
+					buff-mode;
+					pinctrl-names = "default";
+				};
+			};
+
+			serial@1e790600 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x21>;
+				status = "disabled";
+				interrupts = <0x00 0x3f 0x04>;
+				reg = <0x1e790600 0x20>;
+				pinctrl-0 = <0x54>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			mctp@1e6f9000 {
+				interrupts-extended = <0x1c 0x02>;
+				compatible = "aspeed,ast2600-mctp";
+				resets = <0x02 0x17>;
+				status = "disabled";
+				pcie_rc;
+				aspeed,scu = <0x02>;
+				reg = <0x1e6f9000 0x30>;
+				interrupt-names = "pcie";
+			};
+
+			dp@1e6eb000 {
+				compatible = "aspeed,ast2600-displayport\0syscon";
+				status = "disabled";
+				interrupts = <0x00 0x1e 0x04>;
+				reg = <0x1e6eb000 0x200>;
+			};
+
+			xdma@1e6e7000 {
+				interrupts-extended = <0x01 0x00 0x06 0x04 0x1c 0x02>;
+				compatible = "aspeed,ast2600-xdma";
+				clocks = <0x02 0x04>;
+				resets = <0x02 0x19 0x02 0x1b>;
+				sdmc = <0x1d>;
+				status = "disabled";
+				aspeed,scu = <0x02>;
+				reg = <0x1e6e7000 0x100>;
+				reset-names = "device\0root-complex";
+				aspeed,pcie-device = "bmc";
+			};
+
+			watchdog@1e785000 {
+				compatible = "aspeed,ast2600-wdt";
+				reg = <0x1e785000 0x40>;
+			};
+
+			serial@1e78d000 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x17>;
+				resets = <0x31 0x05>;
+				status = "okay";
+				interrupts = <0x00 0x30 0x04>;
+				reg = <0x1e78d000 0x20>;
+				pinctrl-0 = <0x38 0x39>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			pcie_ep@1e6ed000 {
+				compatible = "aspeed,ast2600-pcie-ep\0syscon";
+				resets = <0x02 0x14>;
+				rc_offset = <0x80>;
+				msi_address = <0x1e770058>;
+				status = "disabled";
+				reg = <0x1e6ed000 0x100>;
+			};
+
+			mctp@1e6e8000 {
+				interrupts-extended = <0x01 0x00 0x1a 0x04 0x1c 0x02>;
+				compatible = "aspeed,ast2600-mctp";
+				resets = <0x02 0x18>;
+				status = "disabled";
+				aspeed,scu = <0x02>;
+				reg = <0x1e6e8000 0x30>;
+				interrupt-names = "mctp\0pcie";
+			};
+
+			display@1e6e6000 {
+				reg-io-width = <0x04>;
+				compatible = "aspeed,ast2600-gfx\0syscon";
+				clocks = <0x02 0x08>;
+				resets = <0x02 0x0d 0x02 0x1a>;
+				status = "disabled";
+				interrupts = <0x00 0x0e 0x04>;
+				reg = <0x1e6e6000 0x1000>;
+				reset-names = "crt\0engine";
+			};
+
+			adc@1e6e9100 {
+				compatible = "aspeed,ast2600-adc1";
+				clocks = <0x02 0x35>;
+				resets = <0x02 0x37>;
+				#io-channel-cells = <0x01>;
+				ref_voltage = <0x9c4>;
+				status = "okay";
+				interrupts = <0x00 0x2e 0x04>;
+				phandle = <0x5e>;
+				reg = <0x1e6e9100 0x100>;
+				pinctrl-0 = <0x26 0x27 0x28 0x29 0x2a 0x2b 0x2c 0x2d>;
+				pinctrl-names = "default";
+			};
+
+			serial@1e787000 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x34>;
+				status = "disabled";
+				interrupts = <0x00 0x93 0x04>;
+				reg = <0x1e787000 0x40>;
+				virtual;
+			};
+
+			acry@1e6fa000 {
+				compatible = "aspeed,ast2600-acry";
+				clocks = <0x02 0x10>;
+				clock-names = "rsaclk";
+				status = "disabled";
+				interrupts = <0x00 0xa0 0x04>;
+				reg = <0x1e6fa000 0x400 0x1e710000 0x1800>;
+			};
+
+			pcie@1e6ed200 {
+				compatible = "aspeed,ast2600-pcie";
+				resets = <0x02 0x12>;
+				rc_offset = <0xc0>;
+				device_type = "pci";
+				msi_address = <0x1e77005c>;
+				interrupt-map-mask = <0x00 0x00 0x00 0x07>;
+				ranges = <0x1000000 0x00 0x10000 0x10000 0x00 0x10000 0x2000000 0x00 0x70000000 0x70000000 0x00 0xfffffff>;
+				status = "disabled";
+				#interrupt-cells = <0x01>;
+				bus-range = <0x00 0xff>;
+				#address-cells = <0x03>;
+				interrupt-map = <0x00 0x00 0x00 0x01 0x1a 0x00 0x00 0x00 0x00 0x02 0x1a 0x01 0x00 0x00 0x00 0x03 0x1a 0x02 0x00 0x00 0x00 0x04 0x1a 0x03>;
+				#size-cells = <0x02>;
+				reg = <0x1e6ed200 0x100>;
+				aspeed,ahbc = <0x1b>;
+
+				legacy-interrupt-controller {
+					#interrupt-cells = <0x01>;
+					interrupt-parent = <0x01>;
+					phandle = <0x1a>;
+					interrupt-controller;
+				};
+			};
+
+			espi@1e6ee000 {
+				compatible = "aspeed,ast2600-espi\0simple-mfd\0syscon";
+				ranges = <0x00 0x1e6ee000 0x1000>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				reg = <0x1e6ee000 0x1000>;
+
+				espi-mmbi@800 {
+					compatible = "aspeed,ast2600-espi-mmbi";
+					status = "disabled";
+					interrupts = <0x00 0x6c 0x04>;
+					reg = <0x800 0x50>;
+				};
+
+				espi-ctrl@0 {
+					interrupts-extended = <0x01 0x00 0x2a 0x04>;
+					compatible = "aspeed,ast2600-espi-ctrl";
+					perif,memcyc-size = <0x10000>;
+					clocks = <0x02 0x0c>;
+					flash,dma-mode;
+					resets = <0x02 0x39>;
+					perif,dma-mode;
+					oob,dma-tx-desc-num = <0x02>;
+					status = "okay";
+					flash,safs-mode = <0x02>;
+					oob,dma-rx-desc-num = <0x08>;
+					aspeed,scu = <0x02>;
+					reg = <0x00 0x800>;
+					perif,memcyc-src-addr = <0x98000000>;
+					oob,dma-mode;
+				};
+			};
+
+			serial@1e784000 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x1a>;
+				interrupts = <0x00 0x08 0x04>;
+				reg = <0x1e784000 0x1000>;
+				no-loopback-test;
+			};
+
+			bus@1e78b000 {
+				compatible = "simple-bus";
+				ranges = <0x00 0x1e78b000 0x100>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+
+				peci-bus@0 {
+					rd-sampling-point = <0x08>;
+					compatible = "aspeed,ast2600-peci";
+					clocks = <0x02 0x0a 0x02 0x33>;
+					64byte-mode;
+					resets = <0x02 0x24>;
+					clock-sel-hclk;
+					clock-names = "ref-clk\0hclk";
+					status = "disabled";
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x26 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x00 0x100>;
+					clock-frequency = <0xf4240>;
+					cmd-timeout-ms = <0x3e8>;
+				};
+			};
+
+			serial@1e790200 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x1d>;
+				status = "disabled";
+				interrupts = <0x00 0x3b 0x04>;
+				reg = <0x1e790200 0x20>;
+				pinctrl-0 = <0x50>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			fsi@1e79b100 {
+				compatible = "aspeed,ast2600-fsi-master\0fsi-master";
+				clocks = <0x02 0x2d>;
+				status = "disabled";
+				interrupts = <0x00 0x65 0x04>;
+				reg = <0x1e79b100 0x94>;
+				pinctrl-0 = <0x57>;
+				pinctrl-names = "default";
+			};
+
+			lpc@1e789000 {
+				compatible = "aspeed,ast2600-lpc\0simple-mfd\0syscon";
+				ranges = <0x00 0x1e789000 0x800>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				reg = <0x1e789000 0x800>;
+
+				regs {
+					compatible = "aspeed,bmc-misc";
+				};
+
+				kcs1@0 {
+					compatible = "aspeed,ast2600-kcs-bmc";
+					status = "disabled";
+					interrupts = <0x00 0x8a 0x04>;
+					reg = <0x00 0x130>;
+					kcs_chan = <0x01>;
+				};
+
+				lhc@a0 {
+					compatible = "aspeed,ast2600-lhc";
+					reg = <0xa0 0x24 0xa8 0x08>;
+				};
+
+				lpc_rs485@108 {
+					compatible = "aspeed,ast2600-lpc-rs485";
+					status = "okay";
+					reg = <0x108 0x04>;
+				};
+
+				kcs4@0 {
+					compatible = "aspeed,ast2600-kcs-bmc";
+					status = "disabled";
+					interrupts = <0x00 0x8d 0x04>;
+					reg = <0x00 0x130>;
+					kcs_chan = <0x04>;
+				};
+
+				lpc-ctrl@80 {
+					compatible = "aspeed,ast2600-lpc-ctrl";
+					clocks = <0x02 0x06>;
+					status = "disabled";
+					reg = <0x80 0x80>;
+				};
+
+				mbox@200 {
+					compatible = "aspeed,ast2600-mbox";
+					#mbox-cells = <0x01>;
+					status = "disabled";
+					interrupts = <0x00 0x36 0x04>;
+					reg = <0x200 0x5c>;
+				};
+
+				ibt@140 {
+					compatible = "aspeed,ast2600-ibt-bmc";
+					status = "disabled";
+					interrupts = <0x00 0x8f 0x04>;
+					reg = <0x140 0x18>;
+				};
+
+				reset-controller@98 {
+					compatible = "aspeed,ast2600-lpc-reset";
+					#reset-cells = <0x01>;
+					phandle = <0x31>;
+					reg = <0x98 0x04>;
+				};
+
+				kcs3@0 {
+					compatible = "aspeed,ast2600-kcs-bmc";
+					status = "disabled";
+					interrupts = <0x00 0x8c 0x04>;
+					reg = <0x00 0x130>;
+					kcs_chan = <0x03>;
+				};
+
+				kcs2@0 {
+					compatible = "aspeed,ast2600-kcs-bmc";
+					status = "disabled";
+					interrupts = <0x00 0x8b 0x04>;
+					reg = <0x00 0x130>;
+					kcs_chan = <0x02>;
+				};
+
+				uart_routing@98 {
+					compatible = "aspeed,ast2600-uart-routing";
+					status = "disabled";
+					reg = <0x98 0x08>;
+				};
+
+				lpc-pcc@0 {
+					compatible = "aspeed,ast2600-lpc-pcc";
+					status = "disabled";
+					interrupts = <0x00 0x91 0x04>;
+					reg = <0x00 0x140>;
+				};
+
+				lpc-snoop@80 {
+					compatible = "aspeed,ast2600-lpc-snoop";
+					status = "disabled";
+					interrupts = <0x00 0x90 0x04>;
+					reg = <0x80 0x80>;
+				};
+			};
+
+			serial@1e790500 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x20>;
+				status = "disabled";
+				interrupts = <0x00 0x3e 0x04>;
+				reg = <0x1e790500 0x20>;
+				pinctrl-0 = <0x53>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			gpio@1e780000 {
+				compatible = "aspeed,ast2600-gpio";
+				clocks = <0x02 0x35>;
+				gpio-controller;
+				gpio-ranges = <0x2e 0x00 0x00 0xd0>;
+				status = "okay";
+				#interrupt-cells = <0x02>;
+				interrupts = <0x00 0x28 0x04>;
+				ngpios = <0xd0>;
+				phandle = <0x34>;
+				reg = <0x1e780000 0x400>;
+				#gpio-cells = <0x02>;
+				interrupt-controller;
+			};
+
+			hwrng@1e6e2524 {
+				quality = <0x64>;
+				compatible = "timeriomem_rng";
+				period = <0x01>;
+				status = "okay";
+				reg = <0x1e6e2524 0x04>;
+			};
+
+			serial@1e78f000 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x19>;
+				resets = <0x31 0x07>;
+				status = "disabled";
+				interrupts = <0x00 0x32 0x04>;
+				reg = <0x1e78f000 0x20>;
+				pinctrl-0 = <0x3c 0x3d>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			jtag@1e6e4100 {
+				compatible = "aspeed,ast2600-jtag";
+				clocks = <0x02 0x33>;
+				resets = <0x02 0x36>;
+				status = "okay";
+				interrupts = <0x00 0x35 0x04>;
+				reg = <0x1e6e4100 0x20>;
+				pinctrl-0 = <0x19>;
+				reset-names = "jtag";
+				pinctrl-names = "default";
+			};
+
+			sgpiom@1e780600 {
+				bus-frequency = <0xb71b00>;
+				compatible = "aspeed,ast2600-sgpiom";
+				clocks = <0x02 0x35>;
+				max-ngpios = <0x50>;
+				gpio-controller;
+				status = "disabled";
+				interrupts = <0x00 0x46 0x04>;
+				ngpios = <0x50>;
+				reg = <0x1e780600 0x100>;
+				#gpio-cells = <0x02>;
+				pinctrl-0 = <0x30>;
+				pinctrl-names = "default";
+				interrupt-controller;
+			};
+
+			serial@1e788800 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x35>;
+				status = "disabled";
+				interrupts = <0x00 0xb5 0x04>;
+				reg = <0x1e788800 0x40>;
+				virtual;
+			};
+
+			sdc@1e740000 {
+				compatible = "aspeed,ast2600-sd-controller";
+				clocks = <0x02 0x23>;
+				ranges = <0x00 0x1e740000 0x10000>;
+				status = "disabled";
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				reg = <0x1e740000 0x100>;
+
+				sdhci@1e740100 {
+					compatible = "aspeed,ast2600-sdhci\0sdhci";
+					clocks = <0x02 0x40>;
+					power-gpio = <0x34 0xa8 0x00>;
+					status = "disabled";
+					interrupts = <0x00 0x2b 0x04>;
+					reg = <0x100 0x100>;
+					sdhci,auto-cmd12;
+					pinctrl-0 = <0x35>;
+					power-switch-gpio = <0x34 0xa9 0x00>;
+					pinctrl-names = "default";
+				};
+
+				sdhci@1e740200 {
+					compatible = "aspeed,ast2600-sdhci\0sdhci";
+					clocks = <0x02 0x40>;
+					power-gpio = <0x34 0xaa 0x00>;
+					status = "disabled";
+					interrupts = <0x00 0x2b 0x04>;
+					reg = <0x200 0x100>;
+					sdhci,auto-cmd12;
+					pinctrl-0 = <0x36>;
+					power-switch-gpio = <0x34 0xab 0x00>;
+					pinctrl-names = "default";
+				};
+			};
+
+			rvas@1e7c8000 {
+				compatible = "aspeed,ast2600-rvas";
+				clocks = <0x02 0x11 0x02 0x03 0x02 0x00>;
+				resets = <0x02 0x09 0x02 0x06>;
+				clock-names = "rvasclk-gate\0vclk\0eclk";
+				status = "disabled";
+				interrupts = <0x00 0x62 0x04 0x00 0xa3 0x04 0x00 0x07 0x04>;
+				reg = <0x1e7c8000 0x800 0x1e6ec000 0x800 0x1e700000 0x1000>;
+			};
+
+			adc@1e6e9000 {
+				compatible = "aspeed,ast2600-adc0";
+				clocks = <0x02 0x35>;
+				resets = <0x02 0x37>;
+				#io-channel-cells = <0x01>;
+				ref_voltage = <0x9c4>;
+				status = "okay";
+				interrupts = <0x00 0x2e 0x04>;
+				phandle = <0x5d>;
+				reg = <0x1e6e9000 0x100>;
+				pinctrl-0 = <0x1e 0x1f 0x20 0x21 0x22 0x23 0x24 0x25>;
+				pinctrl-names = "default";
+			};
+
+			bmc_dev@1e7e0000 {
+				compatible = "aspeed,ast2600-bmc-device";
+				status = "okay";
+				interrupts = <0x00 0x63 0x04>;
+				memory-region = <0x5c>;
+				aspeed,scu = <0x02>;
+				reg = <0x1e7e0000 0xb000>;
+				pcie2lpc;
+			};
+
+			hwrng@1e6e2530 {
+				compatible = "aspeed,ast2600-trng";
+				status = "disabled";
+				reg = <0x1e6e2530 0x08>;
+			};
+
+			timer@1e782000 {
+				interrupts-extended = <0x01 0x00 0x10 0x04 0x01 0x00 0x11 0x04 0x01 0x00 0x12 0x04 0x01 0x00 0x13 0x04 0x01 0x00 0x14 0x04 0x01 0x00 0x15 0x04 0x01 0x00 0x16 0x04 0x01 0x00 0x17 0x04>;
+				compatible = "aspeed,ast2600-timer";
+				clocks = <0x02 0x34>;
+				clock-names = "PCLK";
+				status = "disabled";
+				reg = <0x1e782000 0x90>;
+			};
+
+			watchdog@1e785180 {
+				compatible = "aspeed,ast2600-wdt";
+				status = "disabled";
+				reg = <0x1e785180 0x40>;
+			};
+
+			serial@1e790100 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x1c>;
+				status = "disabled";
+				interrupts = <0x00 0x3a 0x04>;
+				reg = <0x1e790100 0x20>;
+				pinctrl-0 = <0x4f>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			fsi@1e79b000 {
+				compatible = "aspeed,ast2600-fsi-master\0fsi-master";
+				clocks = <0x02 0x2d>;
+				status = "disabled";
+				interrupts = <0x00 0x64 0x04>;
+				reg = <0x1e79b000 0x94>;
+				pinctrl-0 = <0x56>;
+				pinctrl-names = "default";
+			};
+
+			serial@1e783000 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x16>;
+				resets = <0x31 0x04>;
+				status = "okay";
+				interrupts = <0x00 0x2f 0x04>;
+				reg = <0x1e783000 0x20>;
+				pinctrl-0 = <0x32 0x33>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			bus@1e78a000 {
+				compatible = "simple-bus";
+				ranges = <0x00 0x1e78a000 0x1000>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+
+				i2c-bus@300 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "okay";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x73 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x300 0x80 0xca0 0x20>;
+					pinctrl-0 = <0x43>;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@280 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "okay";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x72 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x280 0x80 0xc80 0x20>;
+					pinctrl-0 = <0x42>;
+					pinctrl-names = "default";
+
+					pca9633 {
+						compatible = "nxp,pca9633\0nxp,totem-pole";
+						#address-cells = <0x01>;
+						#size-cells = <0x00>;
+						reg = <0x62>;
+
+						unused@3 {
+							label = "unused4";
+							reg = <0x03>;
+							linux,default-trigger = "none";
+						};
+
+						blue@2 {
+							label = "blue4";
+							reg = <0x02>;
+							linux,default-trigger = "none";
+						};
+
+						green@1 {
+							label = "green4";
+							reg = <0x01>;
+							linux,default-trigger = "none";
+						};
+
+						red@0 {
+							label = "red4";
+							reg = <0x00>;
+							linux,default-trigger = "none";
+						};
+					};
+				};
+
+				i2c-bus@600 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x79 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x600 0x80 0xd60 0x20>;
+					pinctrl-0 = <0x49>;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@580 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "okay";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x78 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x580 0x80 0xd40 0x20>;
+					pinctrl-0 = <0x48>;
+					pinctrl-names = "default";
+
+					rtc@68 {
+						compatible = "st,m41t82";
+						reg = <0x68>;
+					};
+
+					eeprom@52 {
+						compatible = "atmel,24c64";
+						pagesize = <0x10>;
+						reg = <0x52>;
+					};
+				};
+
+				i2c-global-regs@0 {
+					compatible = "aspeed,ast2600-i2c-global\0syscon";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					reg = <0x00 0x20>;
+				};
+
+				i2c-bus@200 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x71 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x200 0x80 0xc60 0x20>;
+					pinctrl-0 = <0x41>;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@180 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x70 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x180 0x80 0xc40 0x20>;
+					pinctrl-0 = <0x40>;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@500 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x77 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x500 0x80 0xd20 0x20>;
+					pinctrl-0 = <0x47>;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@480 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "okay";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x76 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x480 0x80 0xd00 0x20>;
+					pinctrl-0 = <0x46>;
+					pinctrl-names = "default";
+
+					pca9633 {
+						compatible = "nxp,pca9633\0nxp,totem-pole";
+						#address-cells = <0x01>;
+						#size-cells = <0x00>;
+						reg = <0x62>;
+
+						unused@3 {
+							label = "unused8";
+							reg = <0x03>;
+							linux,default-trigger = "none";
+						};
+
+						blue@2 {
+							label = "blue8";
+							reg = <0x02>;
+							linux,default-trigger = "none";
+						};
+
+						green@1 {
+							label = "green8";
+							reg = <0x01>;
+							linux,default-trigger = "none";
+						};
+
+						red@0 {
+							label = "red8";
+							reg = <0x00>;
+							linux,default-trigger = "none";
+						};
+					};
+				};
+
+				i2c-bus@800 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "okay";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x7d 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x800 0x80 0xde0 0x20>;
+					pinctrl-0 = <0x4d>;
+					pinctrl-names = "default";
+
+					eeprom@50 {
+						compatible = "atmel,24c128";
+						pagesize = <0x10>;
+						reg = <0x50>;
+					};
+				};
+
+				i2c-bus@780 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x7c 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x780 0x80 0xdc0 0x20>;
+					pinctrl-0 = <0x4c>;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@100 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x6f 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x100 0x80 0xc20 0x20>;
+					pinctrl-0 = <0x3f>;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@80 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x6e 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x80 0x80 0xc00 0x20>;
+					pinctrl-0 = <0x3e>;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@400 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "okay";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x75 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x400 0x80 0xce0 0x20>;
+					pinctrl-0 = <0x45>;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@380 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "okay";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x74 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x380 0x80 0xcc0 0x20>;
+					pinctrl-0 = <0x44>;
+					pinctrl-names = "default";
+
+					eeprom@52 {
+						compatible = "atmel,24c04";
+						pagesize = <0x10>;
+						reg = <0x52>;
+					};
+
+					eeprom@50 {
+						compatible = "atmel,24c04";
+						pagesize = <0x10>;
+						reg = <0x50>;
+					};
+
+					sensor@4f {
+						compatible = "national,lm75";
+						reg = <0x4f>;
+					};
+				};
+
+				i2c-bus@700 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x7b 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x700 0x80 0xda0 0x20>;
+					pinctrl-0 = <0x4b>;
+					pinctrl-names = "default";
+				};
+
+				i2c-bus@680 {
+					bus-frequency = <0x186a0>;
+					compatible = "aspeed,ast2600-i2c-bus";
+					clocks = <0x02 0x35>;
+					resets = <0x02 0x22>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x7a 0x04>;
+					#size-cells = <0x00>;
+					reg = <0x680 0x80 0xd80 0x20>;
+					pinctrl-0 = <0x4a>;
+					pinctrl-names = "default";
+				};
+			};
+
+			hace@1e6d0000 {
+				compatible = "aspeed,ast2600-hace";
+				clocks = <0x02 0x09>;
+				resets = <0x02 0x04>;
+				clock-names = "yclk";
+				status = "disabled";
+				interrupts = <0x00 0x04 0x04>;
+				reg = <0x1e6d0000 0x200>;
+			};
+
+			h2x@1e770000 {
+				compatible = "aspeed,ast2600-h2x";
+				resets = <0x02 0x1f>;
+				ranges = <0x00 0x1e770000 0x100>;
+				status = "okay";
+				#address-cells = <0x01>;
+				interrupts = <0x00 0x1d 0x04>;
+				#size-cells = <0x01>;
+				reg = <0x1e770000 0x100>;
+
+				cfg0@80 {
+					reg = <0x80 0x80>;
+				};
+
+				cfg1@C0 {
+					reg = <0xc0 0x80>;
+				};
+			};
+
+			serial@1e790400 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x1f>;
+				status = "disabled";
+				interrupts = <0x00 0x3d 0x04>;
+				reg = <0x1e790400 0x20>;
+				pinctrl-0 = <0x52>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			watchdog@1e785140 {
+				compatible = "aspeed,ast2600-wdt";
+				status = "disabled";
+				reg = <0x1e785140 0x40>;
+			};
+
+			watchdog@1e7851c0 {
+				compatible = "aspeed,ast2600-wdt";
+				status = "disabled";
+				reg = <0x1e7851c0 0x40>;
+			};
+
+			pcie-lpc@1e789000 {
+				compatible = "aspeed,ast2600-pcie-lpc\0simple-mfd\0syscon";
+				ranges = <0x00 0x1e789800 0x800>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				reg = <0x1e789800 0x800>;
+
+				pcie-kcs4@0 {
+					compatible = "aspeed,ast2600-kcs-bmc";
+					status = "disabled";
+					interrupts = <0x00 0xb1 0x04>;
+					reg = <0x00 0x130>;
+					kcs_chan = <0x09>;
+				};
+
+				pcie-kcs3@0 {
+					compatible = "aspeed,ast2600-kcs-bmc";
+					status = "disabled";
+					interrupts = <0x00 0xb0 0x04>;
+					reg = <0x00 0x130>;
+					kcs_chan = <0x08>;
+				};
+
+				pcie-kcs2@0 {
+					compatible = "aspeed,ast2600-kcs-bmc";
+					status = "disabled";
+					interrupts = <0x00 0xaf 0x04>;
+					reg = <0x00 0x130>;
+					kcs_chan = <0x07>;
+				};
+
+				pcie-kcs1@0 {
+					compatible = "aspeed,ast2600-kcs-bmc";
+					status = "disabled";
+					interrupts = <0x00 0xae 0x04>;
+					reg = <0x00 0x130>;
+					kcs_chan = <0x06>;
+				};
+			};
+
+			chassis@1e6ef010 {
+				compatible = "aspeed,ast2600-chassis";
+				status = "disabled";
+				interrupts = <0x00 0x95 0x04>;
+				reg = <0x1e6ef010 0x04>;
+			};
+
+			bus@1e7a0000 {
+				compatible = "simple-bus";
+				ranges = <0x00 0x1e7a0000 0x8000>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+
+				i3c0@2000 {
+					compatible = "snps,dw-i3c-master-1.00a\0aspeed,ast2600-i3c";
+					clocks = <0x02 0x26>;
+					resets = <0x02 0x28>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x66 0x04>;
+					#size-cells = <0x00>;
+					i2c-scl-hz = <0x61a80>;
+					reg = <0x2000 0x1000>;
+					pinctrl-0 = <0x58>;
+					i3c-scl-hz = <0xbebc20>;
+					pinctrl-names = "default";
+				};
+
+				i3cg@00 {
+					compatible = "aspeed,ast2600-i3c-global";
+					resets = <0x02 0x27>;
+					reg = <0x00 0x1000>;
+					ni3cs = <0x06>;
+				};
+
+				i3c2@4000 {
+					compatible = "snps,dw-i3c-master-1.00a\0aspeed,ast2600-i3c";
+					clocks = <0x02 0x28>;
+					resets = <0x02 0x2a>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x68 0x04>;
+					#size-cells = <0x00>;
+					i2c-scl-hz = <0x61a80>;
+					reg = <0x4000 0x1000>;
+					i3c-scl-hz = <0xbebc20>;
+				};
+
+				i3c4@6000 {
+					compatible = "snps,dw-i3c-master-1.00a\0aspeed,ast2600-i3c";
+					clocks = <0x02 0x2a>;
+					resets = <0x02 0x2c>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x6a 0x04>;
+					#size-cells = <0x00>;
+					i2c-scl-hz = <0x61a80>;
+					reg = <0x6000 0x1000>;
+					pinctrl-0 = <0x5a>;
+					i3c-scl-hz = <0xbebc20>;
+					pinctrl-names = "default";
+				};
+
+				i3c1@3000 {
+					compatible = "snps,dw-i3c-master-1.00a\0aspeed,ast2600-i3c";
+					clocks = <0x02 0x27>;
+					resets = <0x02 0x29>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x67 0x04>;
+					#size-cells = <0x00>;
+					i2c-scl-hz = <0x61a80>;
+					reg = <0x3000 0x1000>;
+					pinctrl-0 = <0x59>;
+					i3c-scl-hz = <0xbebc20>;
+					pinctrl-names = "default";
+				};
+
+				i3c3@5000 {
+					compatible = "snps,dw-i3c-master-1.00a\0aspeed,ast2600-i3c";
+					clocks = <0x02 0x29>;
+					resets = <0x02 0x2b>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x69 0x04>;
+					#size-cells = <0x00>;
+					i2c-scl-hz = <0x61a80>;
+					reg = <0x5000 0x1000>;
+					i3c-scl-hz = <0xbebc20>;
+				};
+
+				i3c5@7000 {
+					compatible = "snps,dw-i3c-master-1.00a\0aspeed,ast2600-i3c";
+					clocks = <0x02 0x2b>;
+					resets = <0x02 0x2d>;
+					status = "disabled";
+					#interrupt-cells = <0x01>;
+					#address-cells = <0x01>;
+					interrupts = <0x00 0x6b 0x04>;
+					#size-cells = <0x00>;
+					i2c-scl-hz = <0x61a80>;
+					reg = <0x7000 0x1000>;
+					pinctrl-0 = <0x5b>;
+					i3c-scl-hz = <0xbebc20>;
+					pinctrl-names = "default";
+				};
+			};
+
+			jtag@1e6e4000 {
+				compatible = "aspeed,ast2600-jtag";
+				clocks = <0x02 0x33>;
+				resets = <0x02 0x16>;
+				status = "disabled";
+				interrupts = <0x00 0x1b 0x04>;
+				reg = <0x1e6e4000 0x20>;
+				reset-names = "jtag";
+			};
+
+			serial@1e790700 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x22>;
+				status = "disabled";
+				interrupts = <0x00 0x40 0x04>;
+				reg = <0x1e790700 0x20>;
+				pinctrl-0 = <0x55>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			sgpiom@1e780500 {
+				bus-frequency = <0xb71b00>;
+				compatible = "aspeed,ast2600-sgpiom";
+				clocks = <0x02 0x35>;
+				max-ngpios = <0x80>;
+				gpio-controller;
+				status = "disabled";
+				interrupts = <0x00 0x33 0x04>;
+				ngpios = <0x80>;
+				reg = <0x1e780500 0x100>;
+				#gpio-cells = <0x02>;
+				pinctrl-0 = <0x2f>;
+				pinctrl-names = "default";
+				interrupt-controller;
+			};
+
+			sdc@1e750000 {
+				compatible = "aspeed,ast2600-sd-controller";
+				clocks = <0x02 0x24>;
+				resets = <0x02 0x10>;
+				ranges = <0x00 0x1e750000 0x10000>;
+				status = "okay";
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				timing-phase = <0x700ff>;
+				reg = <0x1e750000 0x100>;
+
+				sdhci@1e750100 {
+					sdhci-drive-type = [03];
+					compatible = "aspeed,ast2600-sdhci";
+					clocks = <0x02 0x41>;
+					status = "okay";
+					interrupts = <0x00 0x0f 0x04>;
+					bus-width = <0x04>;
+					reg = <0x100 0x100>;
+					sdhci,auto-cmd12;
+					pinctrl-0 = <0x37>;
+					non-removable;
+					max-frequency = <0x5f5e100>;
+					pinctrl-names = "default";
+				};
+			};
+
+			pwm_tach@1e610000 {
+				compatible = "aspeed,ast2600-pwm-tach\0simple-mfd\0syscon";
+				clocks = <0x02 0x33>;
+				resets = <0x02 0x25>;
+				reg = <0x1e610000 0x100>;
+
+				pwm {
+					compatible = "aspeed,ast2600-pwm";
+					status = "disabled";
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					#pwm-cells = <0x03>;
+				};
+
+				tach {
+					compatible = "aspeed,ast2600-tach";
+					status = "disabled";
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+				};
+			};
+
+			serial@1e78e000 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x18>;
+				resets = <0x31 0x06>;
+				status = "okay";
+				interrupts = <0x00 0x31 0x04>;
+				reg = <0x1e78e000 0x20>;
+				pinctrl-0 = <0x3a 0x3b>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			sgpios@1e780740 {
+				compatible = "aspeed,ast2600-sgpios";
+				clocks = <0x02 0x35>;
+				gpio-controller;
+				status = "disabled";
+				interrupts = <0x00 0x47 0x04>;
+				reg = <0x1e780740 0x40>;
+				#gpio-cells = <0x02>;
+			};
+
+			watchdog@1e785100 {
+				compatible = "aspeed,ast2600-wdt";
+				status = "disabled";
+				reg = <0x1e785100 0x40>;
+			};
+
+			uart-dma@1e79e000 {
+				compatible = "aspeed,ast2600-udma";
+				interrupts = <0x00 0x38 0x04>;
+				reg = <0x1e79e000 0x400>;
+			};
+
+			serial@1e787800 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x34>;
+				status = "disabled";
+				interrupts = <0x00 0xb4 0x04>;
+				reg = <0x1e787800 0x40>;
+				virtual;
+			};
+
+			otp@1e6f2000 {
+				compatible = "aspeed,ast2600-otp";
+				aspeed,scu = <0x02>;
+				reg = <0x1e6f2000 0x200>;
+			};
+
+			hid@1e6e1000 {
+				compatible = "aspeed,ast2600-hid";
+				clocks = <0x02 0x0f>;
+				resets = <0x02 0x03>;
+				interrupts = <0x00 0x09 0x04>;
+				reg = <0x1e6e1000 0x20>;
+				pinctrl-0 = <0x18>;
+				reset-names = "hid";
+				pinctrl-names = "default";
+			};
+
+			watchdog@1e785080 {
+				compatible = "aspeed,ast2600-wdt";
+				status = "disabled";
+				reg = <0x1e785080 0x40>;
+			};
+
+			serial@1e790000 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x1b>;
+				status = "disabled";
+				interrupts = <0x00 0x39 0x04>;
+				reg = <0x1e790000 0x20>;
+				pinctrl-0 = <0x4e>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			sgpios@1e780700 {
+				compatible = "aspeed,ast2600-sgpios";
+				clocks = <0x02 0x35>;
+				gpio-controller;
+				status = "disabled";
+				interrupts = <0x00 0x34 0x04>;
+				reg = <0x1e780700 0x40>;
+				#gpio-cells = <0x02>;
+			};
+
+			serial@1e788000 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x34>;
+				status = "disabled";
+				interrupts = <0x00 0x94 0x04>;
+				reg = <0x1e788000 0x40>;
+				virtual;
+			};
+
+			dpmcu@18000000 {
+				compatible = "aspeed,ast2600-displayport-mcu\0syscon";
+				status = "disabled";
+				reg = <0x18000000 0xf00>;
+			};
+
+			gpio@1e780800 {
+				compatible = "aspeed,ast2600-gpio";
+				clocks = <0x02 0x34>;
+				gpio-controller;
+				gpio-ranges = <0x2e 0x00 0xd0 0x24>;
+				#interrupt-cells = <0x02>;
+				interrupts = <0x00 0x0b 0x04>;
+				ngpios = <0x24>;
+				reg = <0x1e780800 0x800>;
+				#gpio-cells = <0x02>;
+				interrupt-controller;
+			};
+
+			rtc@1e781000 {
+				compatible = "aspeed,ast2600-rtc";
+				status = "disabled";
+				interrupts = <0x00 0x0d 0x04>;
+				reg = <0x1e781000 0x18>;
+			};
+
+			serial@1e790300 {
+				compatible = "aspeed,ast2600-uart";
+				clocks = <0x02 0x1e>;
+				status = "disabled";
+				interrupts = <0x00 0x3c 0x04>;
+				reg = <0x1e790300 0x20>;
+				pinctrl-0 = <0x51>;
+				no-loopback-test;
+				pinctrl-names = "default";
+			};
+
+			video@1e700000 {
+				compatible = "aspeed,ast2600-video-engine";
+				clocks = <0x02 0x03 0x02 0x00>;
+				resets = <0x02 0x06>;
+				clock-names = "vclk\0eclk";
+				status = "disabled";
+				interrupts = <0x00 0x07 0x04>;
+				reg = <0x1e700000 0x1000>;
+			};
+
+			watchdog@1e785040 {
+				compatible = "aspeed,ast2600-wdt";
+				status = "disabled";
+				reg = <0x1e785040 0x40>;
+			};
+
+			watchdog@1e7850c0 {
+				compatible = "aspeed,ast2600-wdt";
+				status = "disabled";
+				reg = <0x1e7850c0 0x40>;
+			};
+		};
+	};
+
+	cpus {
+		enable-method = "aspeed,ast2600-smp";
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+
+		cpu@f00 {
+			compatible = "arm,cortex-a7";
+			device_type = "cpu";
+			reg = <0xf00>;
+		};
+
+		cpu@f01 {
+			compatible = "arm,cortex-a7";
+			device_type = "cpu";
+			reg = <0xf01>;
+		};
+	};
+};

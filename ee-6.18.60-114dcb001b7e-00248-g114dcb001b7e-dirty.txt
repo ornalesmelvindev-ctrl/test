@@ -1,0 +1,17 @@
+
+### uname -r
+6.18.60-114dcb001b7e-00248-g114dcb001b7e-dirty
+
+### i2cdetect -l
+i2c-4	i2c       	1e78a280.i2c                    	I2C adapter
+i2c-5	i2c       	1e78a300.i2c                    	I2C adapter
+i2c-6	i2c       	1e78a380.i2c                    	I2C adapter
+i2c-7	i2c       	1e78a400.i2c                    	I2C adapter
+i2c-8	i2c       	1e78a480.i2c                    	I2C adapter
+i2c-10	i2c       	1e78a580.i2c                    	I2C adapter
+i2c-15	i2c       	1e78a800.i2c                    	I2C adapter
+
+### i2cdetect -y -r 15
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:                         -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- 
