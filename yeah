@@ -1,249 +1,125 @@
-Take note I migrated from dunfell to wrynose
+with debug on(wrynose)
+Broadcast message from systemd-journald@artesyn-shelf (Mon 2026-12-21 06:59:05 UTC):
 
-why??
-
-int sendModbusRawRequest(uint8_t *pu8_reqData, size_t sz_reqLen,
-                        uint8_t *pu8_rspData, size_t sz_rspLen)
-{
-    int r                                               = -1;
-    uint8_t u8_rawRequest[MODBUS_RTU_MAX_DATA_SIZE]     = { 0 };
-    uint8_t u8_rawResponse[MODBUS_RTU_MAX_DATA_SIZE]    = { 0 };
-    uint16_t crc16      = 0xFFFF;
-    uint16_t rcvCrc16   = 0xFFFF;
-
-    if (NULL == pu8_reqData)
-    {
-        return -1;
-    }
-
-    memcpy((void *)&u8_rawRequest[0], pu8_reqData, sz_reqLen);
-    crc16 = computeModbusCrc16(crc16, &u8_rawRequest[0], sz_reqLen);
-    u8_rawRequest[sz_reqLen]     = (crc16 & 0xFF);
-    u8_rawRequest[sz_reqLen + 1] = ((crc16 >> 8) & 0xFF);
-
-    int reqLen = writeUartBlock(e_uart_channel, &u8_rawRequest[0], (sz_reqLen + MODBUS_CRC_BYTE_COUNT), &setRts);
-
-    if (true == b_is_debug_mode)
-    {
-        fprintf(stdout, "TX: \n");
-        for (uint8_t i = 0; i < reqLen; i++)
-        {
-            fprintf(stdout, "<%02X> ", u8_rawRequest[i]);
-        }
-        fprintf(stdout, "\n\n");
-    }
-
-    int rspLen = readUartBlock(e_uart_channel, &u8_rawResponse[0], (sz_rspLen + MODBUS_CRC_BYTE_COUNT));
-
-    if (true == b_is_debug_mode)
-    {         
-        fprintf(stdout, "RX: \n");      
-        for (uint8_t i = 0; i < rspLen; i++)
-        {
-            fprintf(stdout, "<%02X> ", u8_rawResponse[i]);
-        }
-        fprintf(stdout, "\n\n");
-    }
-
-    if (1 < rspLen)
-    {
-        crc16 = 0xFFFF;
-        crc16 = computeModbusCrc16(crc16, &u8_rawResponse[0], rspLen-2);
-        rcvCrc16      = (u8_rawResponse[rspLen - 2] & 0xFF);
-        rcvCrc16     |= ((uint16_t)u8_rawResponse[rspLen - 1] << 8);
-
-        if (rcvCrc16 != crc16)
-        {
-            printf("Wrong CRC! Computed: %04X Received: %04X\n", crc16, rcvCrc16);
-        }
-        else
-        {
-            if (u8_rawResponse[MODBUS_REQ_FUNCTION_CODE_INDEX] & 0x80)
-            {
-                printf("Error Exception: %02X\n", u8_rawResponse[MODBUS_REQ_FUNCTION_CODE_INDEX]);
-            }
-
-            if ((NULL != pu8_rspData)   &&
-                (0 < rspLen)
-            )
-            {
-                memcpy(pu8_rspData, &u8_rawResponse[0], rspLen);
-                r = rspLen;
-            }
-        }
-    }
-
-    return r;
-}
-
-uint16_t computeModbusCrc16(uint16_t u16_initialCrc, uint8_t *pu8_data, size_t len)
-{
-    uint16_t crc16;    
-    uint16_t x, y, z;
-
-    crc16 = u16_initialCrc;
-    for (uint8_t i = 0; i < len; i++)
-    {
-        x = (crc16 ^ pu8_data[i]);
-        x &= 0xFF;
-
-        y  = (x >> 4);
-        y ^= x;
-
-        y ^= (y >> 2);
-        y ^= (y >> 1);
-        y &= 1;
-
-        z  = (y << 8);
-        z |= x;
-
-        crc16 = (crc16 >> 8) ^ (z << 6) ^ (z << 7) ^ (z >> 8);
-    }
-
-    crc16 &= 0xFFFF;
-
-    return crc16;
-}
-
-int writeUartBlock(uart_channel_et e_channel, uint8_t *pu8_data, size_t len, int (*cb_setRts)(int))
-{
-    int r                                   = -1;
-    int reqLen                              = 0;
-    int fd                                  = -1;
-    char sysfile[UART_MAX_BUFFER_LENGTH]    = { 0 };
-
-    if (UART_CHANNEL_COUNT > e_channel)
-    {
-        (void)sprintf(&sysfile[0], "/dev/ttyS%d", e_channel);
-        fd = open(sysfile, O_RDWR | O_NOCTTY);
-        if (0 > fd)
-        {
-            /* do nothing */
-        }
-        else
-        {
-            if (NULL != cb_setRts)
-            {
-                cb_setRts(1);
-                usleep(uartTimeout.inter_byte);
-            }
-
-            do
-            {
-                reqLen += write(fd, &pu8_data[reqLen], (len-reqLen));
-            } while (reqLen < len);
-
-            r = reqLen;
-
-            if (NULL != cb_setRts)
-            {
-                usleep((uartTimeout.inter_byte * len) + uartTimeout.tx_offset);
-                cb_setRts(0);                
-            }
-        }
-
-        close(fd);
-    }
-
-    return r;
-}
-
-int readUartBlock(uart_channel_et e_channel, uint8_t *pu8_data, size_t len)
-{
-    int r                                   = -1;
-    int fd                                  = -1;
-    char sysfile[UART_MAX_BUFFER_LENGTH]    = { 0 };
-    int rspLen                              = 0;
-    uint8_t buffer[UART_MAX_BUFFER_LENGTH]  = { 0 };
-    int pollrc                              = -1;
-    struct pollfd poll_fd                   = { 0 };
-
-    if (UART_CHANNEL_COUNT > e_channel)
-    {
-        (void)sprintf(&sysfile[0], "/dev/ttyS%d", e_channel);
-        fd = open(sysfile, O_RDWR | O_NOCTTY);
-        if (0 > fd)
-        {
-            /* do nothing */
-        }
-        else
-        {
-            poll_fd.fd      = fd;
-            poll_fd.events  = POLLIN;
-            
-            do
-            {
-                pollrc = poll(&poll_fd, 1, UART_READ_TIMEOUT);
-                if (0 < pollrc)
-                {
-                    rspLen += read(fd, &buffer[rspLen], (len-rspLen));
-                }
-            } while ((rspLen < len) && (pollrc));
-
-            if (0 > pollrc)
-            {
-                printf("read polling error: %d\n", pollrc);
-            }      
-            else
-            {                
-                if ((0 < rspLen) &&
-                    (NULL != pu8_data)
-                )
-                {
-#if 0                    
-                    for (uint8_t i = 0; i < rspLen; i++)
-                    {
-                        printf("<%02X> ", buffer[i]);
-                    }
-                    printf("\n");
-#endif
-
-                    memcpy(pu8_data, buffer, rspLen);
-                    r = rspLen;
-                }
-            }      
-        }
-
-        close(fd);
-    }
-
-    return r;
-}
-
-but in dunfell, no error like this
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: createEventLoop(): Creating event loop
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: blockSignals(): clocking signals
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: addSignalHandler(): adding signal handler
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: runEventLoop(): starting event loop
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 95E7 Received: C6FE
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 3AA8 Received: 08B9
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 63E9 Received: 3311
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: DF76 Received: A8CB
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 7815 Received: 08B9
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 2C55 Received: 08B9
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: C7A5 Received: 120D
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: FB23 Received: 08B9
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 7328 Received: 2475
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: B657 Received: 7E6B
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 69FB Received: A792
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: C1E0 Received: 76EE
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 80B4 Received: 1261
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 5670 Received: DA7F
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: D035 Received: A2B1
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 7A8C Received: B242
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 7F18 Received: 8AC8
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: F91F Received: 096F
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 3B79 Received: FCEB
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 3694 Received: CB94
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: AC87 Received: B492
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 1C1D Received: BB0B
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: 46EE Received: 05DF
-Dec 21 06:27:34 artesyn-shelf modbus-service[13818]: Wrong CRC! Computed: DC55 Received: C709
-
-I cant even read anything via modbus
+modbus-service[1925]:  <70> <2C> <00> <3C> <4B> <00> <00> <36> <00> <00> <32> <00> <02> <A1> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <2A> <B2>
 
 
-whole modbus-master.c
+Broadcast message from systemd-journald@artesyn-shelf (Mon 2026-12-21 06:59:05 UTC):
+
+modbus-service[1925]:  <07> <C7> <F5> <00> <00> <01> <60> <00> <00> <70> <2C> <00> <3C> <48> <00> <00> <54> <00> <00> <32> <40> <02> <93> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <B1> <D7>
+
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <80> <03> <68> <30> <33> <2D> <31> <30> <30> <31> <34> <35> <00> <00> <00> <00> <00> <00> <00> <37> <30> <30> <2D> <30> <35> <35> <32> <34> <38> <2D> <30> <30> <30> <30> <00> <32> <37> <2F> <32> <30> <32> <36> <00> <00> <00> <00> <00> <00> <00> <00> <00> <32> <37> <32> <36> <50> <53> <55> <34> <41> <45> <4C> <30> <30> <34> <35> <31> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <30> <30> <30> <30> <30> <30> <30> <30> <58> <30> <32> <00> <00> <00> <00> <00> <30> <30> <38> <46> <00> <00> <00> <00> <3D> <57>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <80> <03> <00> <47> <00> <20> <EA> <16>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <81> <03> <00> <3C> <00> <26> <1B> <DC>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <81> <03> <4C> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <02> <9D> <0F> <F0> <0F> <F0> <0A> <88> <12> <10> <14> <8A> <0A> <88> <00> <00> <00> <01> <00> <00> <00> <00> <00> <00> <00> <08> <C8> <3D> <00> <00> <01> <B0> <00> <00> <70> <2C> <00> <3C> <46> <00> <00> <68> <00> <00> <32> <80> <02> <90> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <B0> <64>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <81> <03> <00> <44> <00> <4F> <5B> <EB>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <78> <00> <00> <2D> <00> <4C> <40> <C8> <00> <1E> <00> <30> <31> <2E> <30> <30> <2E> <30> <30> <00> <00> <00> <00> <14> <05> <14> <75> <CB> <0A> <C5> <99> <CB> <0A> <C5> <99> <46> <50> <CA> <E1> <00> <00> <0D> <C1> <02> <4B> <00> <00> <00> <92> <00> <00> <0E> <A6> <0E> <C4> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <34> <00> <00> <00> <1E> <D5> <0B>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: Wrong CRC! Computed: C7A4 Received: 0BD5
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <81> <03> <00> <3C> <00> <26> <1B> <DC>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <81> <03> <4C> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <02> <60> <0F> <F0> <0F> <D2> <0A> <8C> <12> <18> <14> <8A> <0A> <8C> <00> <00> <00> <01> <00> <00> <00> <00> <00> <00> <00> <08> <C8> <33> <00> <00> <01> <B1> <00> <00> <70> <2C> <00> <3C> <47> <00> <00> <3A> <00> <00> <32> <80> <02> <8C> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <EE> <4A>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <82> <03> <00> <3C> <00> <26> <1B> <EF>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]:  <70> <2C> <00> <3C> <4B> <00> <00> <36> <00> <00> <32> <00> <02> <A1> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <2A> <B2>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: Wrong CRC! Computed: 69A7 Received: B22A
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <82> <03> <00> <3C> <00> <26> <1B> <EF>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <82> <03> <4C> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <02> <B0> <0F> <F0> <0F> <D2> <0A> <AE> <12> <2B> <15> <31> <0A> <B0> <00> <00> <00> <02> <00> <00> <00> <00> <00> <00> <00> <08> <C8> <28> <00> <00> <01> <7A> <00> <00> <70> <2C> <00> <3C> <47> <00> <00> <64> <00> <00> <32> <00> <02> <A1> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <1C> <73>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <83> <03> <00> <3C> <00> <26> <1A> <3E>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]:  <07> <C7> <F5> <00> <00> <01> <60> <00> <00> <70> <2C> <00> <3C> <48> <00> <00> <54> <00> <00> <32> <40> <02> <93> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <B1> <D7>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: Wrong CRC! Computed: EB3B Received: D7B1
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <83> <03> <00> <3C> <00> <26> <1A> <3E>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <83> <03> <4C> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <02> <91> <0F> <F0> <0F> <F0> <0A> <B0> <12> <33> <15> <2F> <0A> <B0> <00> <00> <00> <03> <00> <00> <00> <00> <00> <00> <00> <07> <C7> <F5> <00> <00> <01> <61> <00> <00> <70> <2C> <00> <3C> <49> <00> <00> <2A> <00> <00> <32> <40> <02> <8E> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <FF> <EF>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <84> <03> <00> <3C> <00> <26> <1B> <89>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <84> <03> <4C> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <02> <56> <0F> <F0> <0F> <F0> <0A> <AE> <11> <FF> <14> <8E> <0A> <AE> <00> <00> <00> <04> <00> <00> <00> <00> <00> <00> <00> <07> <C8> <28> <00> <00> <01> <BB> <00> <00> <70> <2C> <00> <3C> <44> <00> <00> <24> <00> <00> <32> <40> <02> <73> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <99> <C9>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: <84> <03> <00> <44> <00> <4F> <5B> <BE>
+Dec 21 06:59:05 artesyn-shelf modbus-service[1925]: RX:
+
+Broadcast message from systemd-journald@artesyn-shelf (Mon 2026-12-21 06:59:23 UTC):
+
+modbus-service[1925]:  <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <AD> <3C>
+
+
+Broadcast message from systemd-journald@artesyn-shelf (Mon 2026-12-21 06:59:23 UTC):
+
+modbus-service[1925]:  <00> <00> <00> <00> <00> <00> <02> <87> <0F> <F0> <0F> <D2> <0A> <AE> <12> <35> <15> <31> <0A> <AE> <00> <00> <00> <02> <00> <00> <00> <00> <00> <00> <00> <08> <C8> <14> <00> <00> <01> <7A> <00> <00> <70> <2C> <00> <3C> <44> <00> <00> <0A> <00> <00> <32> <00> <02> <9A> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <E1> <26>
+
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <C0> <00> <00> <00> <00> <78> <00> <00> <2D> <00> <4C> <40> <C8> <00> <1E> <00> <30> <31> <2E> <30> <30> <2E> <30> <30> <00> <00> <00> <00> <14> <0E> <14> <75> <CB> <14> <C5> <8F> <CB> <14> <C5> <8F> <46> <50> <CC> <A3> <00> <00> <0D> <C4> <01> <D9> <00> <00> <00> <92> <00> <00> <0E> <C4> <0E> <C4> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <1B> <00> <00> <00> <27> <81> <8E>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: Wrong CRC! Computed: 2E09 Received: 8E81
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <84> <03> <00> <3C> <00> <26> <1B> <89>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <84> <03> <4C> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <02> <A5> <0F> <F0> <0F> <F0> <0A> <A8> <11> <FB> <14> <80> <0A> <A8> <00> <00> <00> <04> <00> <00> <00> <00> <00> <00> <00> <07> <C8> <3D> <00> <00> <01> <BC> <00> <00> <70> <2C> <00> <3C> <44> <00> <00> <8A> <00> <00> <32> <40> <02> <7D> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <3D> <EC>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <85> <03> <00> <00> <00> <01> <9A> <4E>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <80> <03> <00> <47> <00> <1E> <6B> <C6>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <81> <03> <00> <3C> <00> <26> <1B> <DC>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]:  <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <AD> <3C>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: Wrong CRC! Computed: DDE2 Received: 3CAD
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <81> <03> <00> <3C> <00> <26> <1B> <DC>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <82> <03> <00> <3C> <00> <26> <1B> <EF>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]:  <00> <00> <00> <00> <00> <00> <02> <87> <0F> <F0> <0F> <D2> <0A> <AE> <12> <35> <15> <31> <0A> <AE> <00> <00> <00> <02> <00> <00> <00> <00> <00> <00> <00> <08> <C8> <14> <00> <00> <01> <7A> <00> <00> <70> <2C> <00> <3C> <44> <00> <00> <0A> <00> <00> <32> <00> <02> <9A> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <E1> <26>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: Wrong CRC! Computed: 959C Received: 26E1
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <82> <03> <00> <3C> <00> <26> <1B> <EF>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <83> <03> <00> <3C> <00> <26> <1A> <3E>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <14> <20> <40> <80> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <DB> <B5>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: Wrong CRC! Computed: EA06 Received: B5DB
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <83> <03> <00> <3C> <00> <26> <1A> <3E>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <83> <03> <4C> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <02> <91> <0F> <F0> <0F> <F0> <0A> <B0> <12> <38> <15> <30> <0A> <B0> <00> <00> <00> <03> <00> <00> <00> <00> <00> <00> <00> <07> <C8> <00> <00> <00> <01> <61> <00> <00> <70> <2C> <00> <3C> <48> <00> <00> <4A> <00> <00> <32> <40> <02> <8D> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <84> <7D>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <84> <03> <00> <3C> <00> <26> <1B> <89>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <84> <03> <4C> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <02> <A1> <0F> <F0> <0F> <F0> <0A> <AE> <12> <02> <14> <75> <0A> <AE> <00> <00> <00> <04> <00> <00> <00> <00> <00> <00> <00> <07> <C8> <33> <00> <00> <01> <BA> <00> <00> <70> <33> <00> <3C> <42> <00> <00> <80> <00> <00> <32> <40> <02> <80> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <C2> <67>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <84> <03> <00> <44> <00> <4F> <5B> <BE>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <84> <03> <9E> <0F> <F0> <0A> <A8> <11> <FC> <14> <8C> <0A> <A8> <00> <00> <00> <04> <00> <00> <00> <00> <00> <00> <00> <07> <C8> <3D> <00> <00> <01> <BA> <00> <00> <70> <2C> <00> <3C> <45> <00> <00> <26> <00> <00> <32> <40> <02> <82> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <00> <00> <00> <78> <00> <00> <2D> <00> <4C> <40> <C8> <00> <1E> <00> <30> <31> <2E> <30> <30> <2E> <30> <30> <00> <00> <00> <00> <13> <F4> <14> <9E> <CB> <14> <C5> <8F> <CB> <14> <C5> <8F> <46> <50> <CC> <3D> <00> <00> <0D> <C4> <01> <D9> <00> <00> <00> <92> <00> <00> <0E> <C4> <0E> <C4> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <1B> <00> <00> <00> <29> <E2> <0A>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <84> <03> <00> <3C> <00> <26> <1B> <89>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <84> <03> <4C> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <02> <5C> <0F> <F0> <0F> <F0> <0A> <AE> <11> <FD> <14> <71> <0A> <AE> <00> <00> <00> <04> <00> <00> <00> <00> <00> <00> <00> <07> <C8> <47> <00> <00> <01> <BA> <00> <00> <70> <2C> <00> <3C> <46> <00> <00> <20> <00> <00> <32> <40> <02> <76> <00> <00> <00> <00> <00> <00> <00> <00> <08> <01> <00> <04> <00> <00> <01> <00> <83> <C1>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <85> <03> <00> <00> <00> <01> <9A> <4E>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <85> <03> <02> <30> <33> <1C> <4F>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: <80> <03> <00> <47> <00> <1E> <6B> <C6>
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: RX:
+Dec 21 06:59:23 artesyn-shelf modbus-service[1925]: TX:
+
+
+this is the original implementation of dunfell
 /**
  *  Copyright (c) 2023, ADVANCED ENERGY INDUSTRIES, INC.          
  *  All Rights Reserved. Please see the license.txt file for full details 
@@ -277,9 +153,8 @@ whole modbus-master.c
 * private variables 
 */
 static int modbus_fd                    = -1;
-static struct gpiod_line_request *modbusRtuGpioLine;
+static struct gpiod_line *modbusRtuGpioLine;
 static struct gpiod_chip *gpioChip;
-static unsigned int modbusRtuGpioOffset;
 
 static uart_channel_et e_uart_channel   = 0; 
 static bool b_is_debug_mode             = false;
@@ -308,41 +183,11 @@ int initModbus(modbus_rtu_cfg_st *s_modbus_cfg)
     /* Setup RTS pin */
     if (NULL != *s_modbus_cfg->s_rts_cfg.s_devchip)
     {
-        gpioChip = gpiod_chip_open(s_modbus_cfg->s_rts_cfg.s_devchip);
-
-        if (!gpioChip)
+        gpioChip            = gpiod_chip_open(s_modbus_cfg->s_rts_cfg.s_devchip);
+        modbusRtuGpioLine   = gpiod_chip_get_line(gpioChip, s_modbus_cfg->s_rts_cfg.u8_pin_number);
+        if(0 != gpiod_line_request_output(modbusRtuGpioLine, "gpio", 1))
         {
-                printf("error opening gpio chip\n");
-                return -1;
-        }
-
-        modbusRtuGpioOffset = s_modbus_cfg->s_rts_cfg.u8_pin_number;
-
-        struct gpiod_line_settings *settings = gpiod_line_settings_new();
-        struct gpiod_line_config *line_cfg = gpiod_line_config_new();
-        struct gpiod_request_config *req_cfg = gpiod_request_config_new();
-
-        if (!settings || !line_cfg || !req_cfg)
-        {
-                printf("error creating gpiod structures\n");
-                return -1;
-        }
-
-        gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_OUTPUT);
-        gpiod_line_settings_set_output_value(settings, GPIOD_LINE_VALUE_ACTIVE);
-        gpiod_line_config_add_line_settings(line_cfg, &modbusRtuGpioOffset, 1, settings);
-        gpiod_request_config_set_consumer(req_cfg, "gpio");
-
-        modbusRtuGpioLine = gpiod_chip_request_lines(gpioChip, req_cfg, line_cfg);
-
-        gpiod_request_config_free(req_cfg);
-        gpiod_line_config_free(line_cfg);
-        gpiod_line_settings_free(settings);
-
-        if (!modbusRtuGpioLine)
-        {
-                printf("error setting RTS pin\n");
-                return -1;
+            printf("error setting RTS pin\n");
         }
 
         //TODO: RTS active state
@@ -378,7 +223,7 @@ int deinitModbus(void)
 {
     if (NULL != gpioChip)
     {
-        gpiod_line_request_release(modbusRtuGpioLine);
+        (void)gpiod_line_release(modbusRtuGpioLine);
         (void)gpiod_chip_close(gpioChip);
     }
 
@@ -620,8 +465,6 @@ static int setRts(int isHigh)
     {
         r = setRtsLow();
     }
-
-    return r;
 }
 
 static int setRtsHigh(void)
@@ -630,7 +473,7 @@ static int setRtsHigh(void)
 
     if (NULL != modbusRtuGpioLine)
     {
-        r = gpiod_line_request_set_value(modbusRtuGpioLine, modbusRtuGpioOffset, GPIOD_LINE_VALUE_ACTIVE);
+        r = gpiod_line_set_value(modbusRtuGpioLine, 1);
     }    
 
     return r;
@@ -642,10 +485,9 @@ static int setRtsLow(void)
     
     if (NULL != modbusRtuGpioLine)
     {
-        r = gpiod_line_request_set_value(modbusRtuGpioLine, modbusRtuGpioOffset, GPIOD_LINE_VALUE_INACTIVE);
+        r = gpiod_line_set_value(modbusRtuGpioLine, 0);
     }    
 
     return r;
 }
 
-take note, same code with dunfell, I just modify the libgpiod imlpemenation due to version upgrade
