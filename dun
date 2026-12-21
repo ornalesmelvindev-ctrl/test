@@ -1,0 +1,19 @@
+dunfell
+admin@jlll:~# read_bus() { v=$(devmem2 0x1e78a814 w | awk 'END {print $NF}'); echo "$v SCL=$(( (v>>18)&1 )) SDA=$(( (v>>17)&1 ))"; }
+admin@jlll:~# read_bus
+0x00000000 SCL=0 SDA=0
+admin@jlll:~# i2ctransfer -f -y 15 w2@0x50 0x00 0x00 r1
+0x50
+admin@jlll:~# read_bus
+0x00000000 SCL=0 SDA=0
+
+
+wrynose
+admin@artesyn-shelf:~# read_bus() { v=$(devmem2 0x1e78a814 w | awk 'END {print $NF}'); echo "$v SCL=$(( (v>>18)&1 )) SDA=$(( (v>>17)&1 ))"; }
+admin@artesyn-shelf:~# read_bus
+0x0A030000 SCL=0 SDA=1
+admin@artesyn-shelf:~# i2ctransfer -f -y 15 w2@0x50 0x00 0x00 r1
+
+Error: Sending messages failed: Connection timed out
+admin@artesyn-shelf:~# read_bus
+0x0A030000 SCL=0 SDA=1
