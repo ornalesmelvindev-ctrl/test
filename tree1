@@ -35,8 +35,6 @@
 static struct termios old_tty           = { 0 };
 static struct serial_rs485 old_rs485    = { 0 };
 
-static int uart_fd[UART_CHANNEL_COUNT] = { [0 ... UART_CHANNEL_COUNT - 1] = -1 };
-
 /* 
 * private variables 
 */
@@ -174,15 +172,8 @@ int initUart(uart_channel_et e_channel,
                 }
             }            
         }
-        if (r < 0)
-        {
-            close(fd);
-        }
-        else
-        {
-            uart_fd[e_channel] = fd;
-        }
-        // close(fd);
+
+        close(fd);
     }
 
     return r;
@@ -267,7 +258,7 @@ int writeUartChar(uart_channel_et e_channel, uint8_t data, int (*cb_setRts)(int)
 
     return r;
 }
-#if 0
+
 int writeUartBlock(uart_channel_et e_channel, uint8_t *pu8_data, size_t len, int (*cb_setRts)(int))
 {
     int r                                   = -1;
@@ -310,32 +301,6 @@ int writeUartBlock(uart_channel_et e_channel, uint8_t *pu8_data, size_t len, int
 
     return r;
 }
-#else
-int writeUartBlock(uart_channel_et e_channel, uint8_t *pu8_data, size_t len, int (*cb_setRts)(int))
-{
-    if (UART_CHANNEL_COUNT <= e_channel || uart_fd[e_channel] < 0) return -1;
- 
-    int fd = uart_fd[e_channel];
-    size_t sent = 0;
- 
-    tcflush(fd, TCIFLUSH);
-    if (cb_setRts) {
-        cb_setRts(1);
-        usleep(uartTimeout.inter_byte);
-    }
- 
-    while (sent < len) {
-        ssize_t n = write(fd, pu8_data + sent, len - sent);
-        if (n < 0) break;
-        sent += n;
-    }
- 
-    tcdrain(fd);
-    if (cb_setRts) cb_setRts(0);
- 
-    return (int)sent;
-}
-#endif
 
 int readUartChar(uart_channel_et e_channel, uint8_t *p_data)
 {
@@ -380,9 +345,8 @@ int readUartBlock(uart_channel_et e_channel, uint8_t *pu8_data, size_t len)
 
     if (UART_CHANNEL_COUNT > e_channel)
     {
-        // (void)sprintf(&sysfile[0], "/dev/ttyS%d", e_channel);
-        // fd = open(sysfile, O_RDWR | O_NOCTTY);
-        fd = uart_fd[e_channel];
+        (void)sprintf(&sysfile[0], "/dev/ttyS%d", e_channel);
+        fd = open(sysfile, O_RDWR | O_NOCTTY);
         if (0 > fd)
         {
             /* do nothing */
